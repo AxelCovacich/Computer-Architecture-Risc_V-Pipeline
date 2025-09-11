@@ -26,15 +26,38 @@ module ALU_module
 
         case(i_opcode)
             ADD:
+                {o_carry, o_result} = i_dataA + i_dataB; // Concatenate carry with result
+                o_zero = (o_result == 0);
             SUB:
+                {o_carry, o_result} = i_dataA - i_dataB;
+                o_zero = (o_result == 0);
             AND:
+                o_result = i_dataA & i_dataB;
+                o_zero = (o_result == 0);
+                o_carry = 0; // No carry for AND
             OR:
+                o_result = i_dataA | i_dataB;
+                o_zero = (o_result == 0);
+                o_carry = 0; // No carry for OR
             XOR:
+                o_result = i_dataA ^ i_dataB;
+                o_zero = (o_result == 0);
+                o_carry = 0; // No carry for XOR
             SRA:
+                {o_carry, o_result} = i_dataA >>> i_dataB;  // Arithmetic right shift, preserving sign bit
+                o_zero = (o_result == 0);
             SRL:
+                {o_carry, o_result} = i_dataA >> i_dataB;   // Logical right shift, filling with zeros
+                o_zero = (o_result == 0);
             NOR:
+                o_result = ~(i_dataA | i_dataB);
+                o_zero = (o_result == 0);
+                o_carry = 0; // No carry for NOR
             default:
+                o_result = {NB_DATA{1'b0}};     // Unknown opcode. Neutral output, all zeros
+                o_zero = 1'b1;
+                o_carry = 1'b0;
         endcase
     end
-    
+
 endmodule
