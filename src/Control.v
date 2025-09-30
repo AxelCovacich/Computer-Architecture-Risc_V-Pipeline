@@ -10,23 +10,18 @@ module Control
     // active by HIGH reset for the 3 latches
     input wire i_rst,
     // data on latches
-    input wire [NB_DATA-1:0] i_data_a,
-    input wire [NB_DATA-1:0] i_data_b,
+    input wire [NB_DATA-1:0] i_data_a, i_data_b,
     input wire [NB_OPCODE-1:0] i_opcode,
     // enable pins for each latch
-    input wire i_enable_data_a,
-    input wire i_enable_data_b,  
-    input wire i_enable_opcode,
+    input wire i_enable_data_a, i_enable_data_b, i_enable_opcode,
     // outputs
     output wire [NB_DATA-1:0] o_result,
-    output wire o_zero,
-    output wire o_carry
+    output wire o_zero, o_carry
   );
   
   /* BODY */
   // internal wires
-  wire [NB_DATA-1:0] w_data_a_q;
-  wire [NB_DATA-1:0] w_data_b_q;
+  wire [NB_DATA-1:0] w_data_a_q, w_data_b_q;
   wire [NB_OPCODE-1:0] w_opcode_q;
 
   // latch "data A"

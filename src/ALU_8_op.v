@@ -12,12 +12,10 @@ module ALU_8_op
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire [NB_DATA-1:0] i_data_a,
-    input wire [NB_DATA-1:0] i_data_b,
+    input wire [NB_DATA-1:0] i_data_a, i_data_b,
     input wire [5:0] i_opcode,
     output reg [NB_DATA-1:0] o_result,
-    output reg o_zero,
-    output reg o_carry
+    output reg o_zero, o_carry
   );
   
   /* BODY */
