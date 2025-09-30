@@ -1,7 +1,5 @@
 # Arquitectura de Computadoras
 
-## Trabajos Prácticos
+## TP n° 1
 
-### Acerca de
-
-Este repositorio contendrá todos los TPs de la cátedra, utilizando una branch diferente, por trabajo práctico.
+Implementación de ALU de 8 bits, y 8 operaciones.
