@@ -15,8 +15,10 @@ module Latch
   /* BODY */
   always @(i_enable or i_d or i_rst) begin
     if(i_rst)
-      o_q <= {NB_DATA{1'b0}};
+      o_q = {NB_DATA{1'b0}};
     else if(i_enable)
-      o_q <= i_d;
+      o_q = i_d;
+    else
+      o_q = o_q;  
   end
 endmodule
