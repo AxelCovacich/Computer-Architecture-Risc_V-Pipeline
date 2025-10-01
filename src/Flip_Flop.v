@@ -1,5 +1,5 @@
-/* N-bits latch register */
-module Latch
+/* N-bits flip-flop register */
+module Flip_Flop
   /* MODULE PARAMETERS */
   #(
     // number of bits of data to hold by default
