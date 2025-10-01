@@ -18,7 +18,5 @@ module Latch
       o_q = {NB_DATA{1'b0}};
     else if(i_enable)
       o_q = i_d;
-    else
-      o_q = o_q;  
   end
 endmodule
