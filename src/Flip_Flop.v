@@ -7,16 +7,16 @@ module Latch
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire i_rst, i_enable,
+    input wire i_rst, i_enable,clk
     input wire [NB_DATA-1:0] i_d,
     output reg [NB_DATA-1:0] o_q
   );
   
   /* BODY */
-  always @(i_enable or i_d or i_rst) begin
+  always @(posedge clk) begin
     if(i_rst)
-      o_q = {NB_DATA{1'b0}};
+      o_q <= {NB_DATA{1'b0}};
     else if(i_enable)
-      o_q = i_d;
+      o_q <= i_d;
   end
 endmodule

@@ -7,11 +7,13 @@ module Control
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    // active by HIGH reset for the 3 latches
+    // active by HIGH reset for the 3 flip-flops
     input wire i_rst,
-    // data on latches
+    // clock signal for the 3 flip-flops
+    input wire clk,
+    // data on flip-flops
     input wire [NB_DATA-1:0] i_data,
-    // enable pins for each latch
+    // enable pins for each flip-flop
     input wire i_enable_data_a, i_enable_data_b, i_enable_opcode,
     // outputs
     output wire [NB_DATA-1:0] o_result,
@@ -24,24 +26,27 @@ module Control
   wire [NB_OPCODE-1:0] w_opcode_q;
 
   // latch "data A"
-  Latch data_a (
+  Flip_Flop data_a (
     .i_rst(i_rst),
+    .clk(clk),
     .i_enable(i_enable_data_a),
     .i_d(i_data),
     .o_q(w_data_a_q)
   );
 
   // latch "data B"
-  Latch data_b (
+  Flip_Flop data_b (
     .i_rst(i_rst),
+    .clk(clk),
     .i_enable(i_enable_data_b),
     .i_d(i_data),
     .o_q(w_data_b_q)
   );
 
   // latch "opcode" (only 6 LSB of i_data are used)
-  Latch #(.NB_DATA(NB_OPCODE)) opcode (
+  Flip_Flop #(.NB_DATA(NB_OPCODE)) opcode (
     .i_rst(i_rst),
+    .clk(clk),
     .i_enable(i_enable_opcode),
     .i_d(i_data[NB_OPCODE-1:0]),
     .o_q(w_opcode_q)
