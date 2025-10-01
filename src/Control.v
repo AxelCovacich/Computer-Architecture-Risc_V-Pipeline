@@ -10,8 +10,7 @@ module Control
     // active by HIGH reset for the 3 latches
     input wire i_rst,
     // data on latches
-    input wire [NB_DATA-1:0] i_data_a, i_data_b,
-    input wire [NB_OPCODE-1:0] i_opcode,
+    input wire [NB_DATA-1:0] i_data,
     // enable pins for each latch
     input wire i_enable_data_a, i_enable_data_b, i_enable_opcode,
     // outputs
@@ -28,7 +27,7 @@ module Control
   Latch data_a (
     .i_rst(i_rst),
     .i_enable(i_enable_data_a),
-    .i_d(i_data_a),
+    .i_d(i_data),
     .o_q(w_data_a_q)
   );
 
@@ -36,15 +35,15 @@ module Control
   Latch data_b (
     .i_rst(i_rst),
     .i_enable(i_enable_data_b),
-    .i_d(i_data_b),
+    .i_d(i_data),
     .o_q(w_data_b_q)
   );
 
-  // latch "opcode"
+  // latch "opcode" (only 6 LSB of i_data are used)
   Latch #(.NB_DATA(NB_OPCODE)) opcode (
     .i_rst(i_rst),
     .i_enable(i_enable_opcode),
-    .i_d(i_opcode),
+    .i_d(i_data[NB_OPCODE-1:0]),
     .o_q(w_opcode_q)
   );
 
