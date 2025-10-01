@@ -1,5 +1,6 @@
 /* 
-* Arithmetic-Logic Unit that performs 8 operations: ADD, SUB, AND, OR, XOR, SRA, SRL, NOR.
+* Arithmetic-Logic Unit that performs 8 operations:
+*   ADD, SUB, AND, OR, XOR, SRA, SRL, NOR.
 * Operation codes are hardcoded and are 6-bit long.
 * Operates over N-bits, and provides Carry bit, and Zero bit outputs.
 * So far only unsigned numbers are supported, unless for SRA operation.
@@ -41,7 +42,8 @@ module ALU_8_op
         end
       SUB:
         begin
-          // A 1 in o_carry means that two's complement shall be applied to the result
+          // A 1 in o_carry means that two's complement shall
+          // be applied to the result
           {o_carry, o_result} = i_data_a - i_data_b;
           o_zero = (o_result == {NB_DATA{1'b0}});
         end  

@@ -29,27 +29,27 @@ module Latch_testbench;
     $display("Latch testbench started. On failure, attend the one with lower #n first.");
     // initialization of inputs to default values
     i_rst = LOW_S;
-    i_enable = LOW_S;
-    i_d = ZERO_V;
+    #1 i_enable = LOW_S;
+    #1 i_d = ZERO_V;
   
     /* reset behavior */
     // set non-zero value on q
-    i_d = NON_ZERO_V;
+    #1 i_d = NON_ZERO_V;
     #1 i_enable = HIGH_S;
     #1 i_enable = LOW_S;
     #1
     // assert finding i_d value on i_q
-    if(o_q != i_d)
+    if(o_q !== i_d) // 0
       $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);  
     i_rst = HIGH_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != ZERO_V)
+    if(o_q !== ZERO_V) // 1
       $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S.", assert_n);
     i_rst = LOW_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != ZERO_V)
+    if(o_q !== ZERO_V) // 2
       $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S and restored to LOW_S.", assert_n);
     
     /* enable low & change on d */
@@ -59,13 +59,13 @@ module Latch_testbench;
     #1
     // assert finding i_d value on i_q
     assert_n = assert_n + 1;
-    if(o_q != i_d)
+    if(o_q !== i_d) // 3
       $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);
     // after changing d, we expect no changes on q if i_enable == LOW_S
     i_d = NON_ZERO_V_2;
     #1
     assert_n = assert_n + 1;
-    if(o_q == NON_ZERO_V_2)
+    if(o_q === NON_ZERO_V_2) // 4
       $display("FAIL #%d: o_q != to the value expected.", assert_n);
     
     /* enable high */
@@ -73,12 +73,12 @@ module Latch_testbench;
     i_enable = HIGH_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != i_d)
+    if(o_q !== i_d) // 5
       $display("FAIL #%d: o_q != i_d when i_enable == HIGH_S.", assert_n);
     i_enable = LOW_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != i_d)
+    if(o_q !== i_d) // 6
       $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);
     
     /* rst + enable at the same time */
@@ -88,13 +88,13 @@ module Latch_testbench;
     #1 i_enable = HIGH_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != ZERO_V)
+    if(o_q !== ZERO_V) // 7
       $display("FAIL #%d: o_q != ZERO_V when i_rst == HIGH_S & i_enable == HIGH_S.", assert_n);  
     i_enable = LOW_S;
     #1 i_rst = LOW_S;
     #1
     assert_n = assert_n + 1;
-    if(o_q != ZERO_V)
+    if(o_q !== ZERO_V) // 8
       $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S.", assert_n);
     
     $display("Latch testbench finished.");
