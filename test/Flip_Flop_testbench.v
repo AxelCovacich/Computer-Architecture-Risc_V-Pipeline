@@ -16,14 +16,14 @@ module Flip_Flop_testbench;
   // variables to use on TVG
   integer assert_n = 0;
   
-  // Clock generation: 50MHz (period 20ns)
+  // clock generation: 50MHz (period 20ns)
   initial clk = 0;
-  always #10 clk = ~clk;
+  always #1 clk = ~clk;
 
   /* UNIT UNDER TEST */
   Flip_Flop uut (
-    .clk(clk),
     .i_rst(i_rst),
+		.clk(clk),
     .i_enable(i_enable),
     .i_d(i_d),
     .o_q(o_q)
@@ -36,7 +36,7 @@ module Flip_Flop_testbench;
     i_rst = LOW_S;
     i_enable = LOW_S;
     i_d = ZERO_V;
-    @(posedge clk); //wait for first clock edge
+    @(posedge clk);
   
     /* reset behavior */
     // set non-zero value on q
@@ -48,17 +48,17 @@ module Flip_Flop_testbench;
     
     // assert finding i_d value on i_q
     if(o_q !== i_d) // 0
-      $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);  
+      $display("FAIL #%d: o_q !== i_d after i_enable === HIGH_S.", assert_n);  
     i_rst = HIGH_S;
    @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== ZERO_V) // 1
-      $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S.", assert_n);
+      $display("FAIL #%d: o_q !== ZERO_V after i_rst === HIGH_S.", assert_n);
     i_rst = LOW_S;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== ZERO_V) // 2
-      $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S and restored to LOW_S.", assert_n);
+      $display("FAIL #%d: o_q !== ZERO_V after i_rst === HIGH_S and restored to LOW_S.", assert_n);
     
     /* enable low & change on d */
     // set non-zero value on q; equal to the one in d
@@ -69,13 +69,13 @@ module Flip_Flop_testbench;
     // assert finding i_d value on i_q
     assert_n = assert_n + 1;
     if(o_q !== i_d) // 3
-      $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);
+      $display("FAIL #%d: o_q !== i_d after i_enable === HIGH_S.", assert_n);
     // after changing d, we expect no changes on q if i_enable == LOW_S
     i_d = NON_ZERO_V_2;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q === NON_ZERO_V_2) // 4
-      $display("FAIL #%d: o_q != to the value expected.", assert_n);
+      $display("FAIL #%d: o_q !== to the value expected.", assert_n);
     
     /* enable high */
     // if previous assert didn't fail, then o_q != i_d
@@ -83,12 +83,12 @@ module Flip_Flop_testbench;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== i_d) // 5
-      $display("FAIL #%d: o_q != i_d when i_enable == HIGH_S.", assert_n);
+      $display("FAIL #%d: o_q !== i_d when i_enable === HIGH_S.", assert_n);
     i_enable = LOW_S;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== i_d) // 6
-      $display("FAIL #%d: o_q != i_d after i_enable == HIGH_S.", assert_n);
+      $display("FAIL #%d: o_q !== i_d after i_enable === HIGH_S.", assert_n);
     
     /* rst + enable at the same time */
     // set a different value on i_d than in o_q (which shall be NON_ZERO_V_2 rn)
@@ -98,13 +98,13 @@ module Flip_Flop_testbench;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== ZERO_V) // 7
-      $display("FAIL #%d: o_q != ZERO_V when i_rst == HIGH_S & i_enable == HIGH_S.", assert_n);  
+      $display("FAIL #%d: o_q !== ZERO_V when i_rst === HIGH_S & i_enable === HIGH_S.", assert_n);  
     i_enable = LOW_S;
     i_rst = LOW_S;
     @(posedge clk);
     assert_n = assert_n + 1;
     if(o_q !== ZERO_V) // 8
-      $display("FAIL #%d: o_q != ZERO_V after i_rst == HIGH_S.", assert_n);
+      $display("FAIL #%d: o_q !== ZERO_V after i_rst === HIGH_S.", assert_n);
     
     $display("Flip-Flop testbench finished.");
     $finish;

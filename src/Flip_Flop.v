@@ -7,7 +7,7 @@ module Flip_Flop
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire i_rst, i_enable, clk,
+    input wire i_rst, clk, i_enable,
     input wire [NB_DATA-1:0] i_d,
     output reg [NB_DATA-1:0] o_q
   );
