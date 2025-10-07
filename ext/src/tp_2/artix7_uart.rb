@@ -30,6 +30,13 @@ class Artix7UART
     false
   end
   
+  def disconnect
+    if(@serial && !@serial.closed?)
+      @serial.close()
+      puts("SUCCESS: Connection successfully ended with #{DEFAULT_PORT}.")
+    end
+  end
+  
   private
 
   # @return [Boolean]
