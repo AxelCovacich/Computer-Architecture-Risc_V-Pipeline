@@ -3,6 +3,7 @@ module Fox; class MainWindow < FXMainWindow
   WIDTH = 640
   HEIGHT = 360
 
+  # WIP: ...
   # @param app [App]
   def initialize(app)
     @app = app
@@ -15,7 +16,7 @@ module Fox; class MainWindow < FXMainWindow
     
 
     # painter
-    Painter.paint(App::MAIN_COLOR, *widgets)
+    # Painter.paint(App::MAIN_COLOR, *widgets)
   end
 
   private
