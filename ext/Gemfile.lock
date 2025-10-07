@@ -1,0 +1,25 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    ffi (1.17.1-x64-mingw-ucrt)
+    fxruby (1.6.46-x64-mingw-ucrt)
+      mini_portile2 (~> 2.1)
+    mini_portile2 (2.8.2)
+    rake (13.2.1)
+    rubyserial (0.6.0)
+      ffi (~> 1.9, >= 1.9.3)
+
+PLATFORMS
+  x64-mingw-ucrt
+
+DEPENDENCIES
+  bundler
+  fxruby (~> 1.6, >= 1.6.46)
+  rake
+  rubyserial (~> 0.6.0)
+
+RUBY VERSION
+   ruby 3.1.0p0
+
+BUNDLED WITH
+   2.4.8

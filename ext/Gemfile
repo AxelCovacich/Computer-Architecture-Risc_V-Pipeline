@@ -1,0 +1,13 @@
+ruby '~>3.1'
+
+source 'https://rubygems.org'
+
+group :development do
+  gem 'rake'
+  gem 'bundler'
+end
+
+group :production do
+  gem 'fxruby', '~> 1.6', '>= 1.6.46'
+  gem 'rubyserial', '~> 0.6.0'
+end
