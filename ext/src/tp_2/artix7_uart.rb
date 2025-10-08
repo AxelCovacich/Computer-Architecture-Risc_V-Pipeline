@@ -4,6 +4,18 @@ class Artix7UART
   DEFAULT_PORT = "COM6".freeze
   BAUD_RATE = 19200
   SAFETY_DELAY = 0.01
+  MIN_INPUT_V = 0
+  MAX_INPUT_V = 255
+  OPCODES = {
+    'ADD' => 0b100000,
+    'SUB' => 0b100010,
+    'AND' => 0b100100,
+    'OR' => 0b100101,
+    'XOR' => 0b100110,
+    'SRA' => 0b000011,
+    'SRL' => 0b000010,
+    'NOR' => 0b100111
+  }
 
   # @param data_a [Integer] must be on range [0, 255]
   # @param data_b [Integer] must be on range [0, 255]

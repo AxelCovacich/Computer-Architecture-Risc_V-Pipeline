@@ -29,37 +29,36 @@ module Fox; class MainWindow < FXMainWindow
     group_box_0 = FXGroupBox.new(vertical_0, 'ALU inputs', LAYOUT_FILL_X|FRAME_LINE) {|gb0| gb0.font = @app.fonts[:bold]}
     horizontal_0 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X)
     label_0 = FXLabel.new(horizontal_0, 'Data A: ', opts: LABEL_NORMAL, padTop: 4) {|label_0| label_0.font = @app.fonts[:bold]}
-    tf_0 = FXTextField.new(horizontal_0, 3, opts: TEXTFIELD_NORMAL|TEXTFIELD_INTEGER|TEXTFIELD_LIMITED|TEXTFIELD_ENTER_ONLY)
-    label_1 = FXLabel.new(horizontal_0, '-  MSB 10101010 LSB', opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
+    tf_0 = create_text_field(horizontal_0, 'label_1')
+    @label_1 = FXLabel.new(horizontal_0, "-  MSB #{Artix7UART::MIN_INPUT_V.to_s(2).rjust(8, '0')} LSB", opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
     horizontal_1 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X, padTop: 3)
     label_2 = FXLabel.new(horizontal_1, 'Data B: ', opts: LABEL_NORMAL, padTop: 4) {|label_2| label_2.font = @app.fonts[:bold]}
-    tf_1 = FXTextField.new(horizontal_1, 3, opts: TEXTFIELD_NORMAL|TEXTFIELD_INTEGER|TEXTFIELD_LIMITED|TEXTFIELD_ENTER_ONLY)
-    label_3 = FXLabel.new(horizontal_1, '-  MSB 10101010 LSB', opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
+    tf_1 = create_text_field(horizontal_1, 'label_3')
+    @label_3 = FXLabel.new(horizontal_1, "-  MSB #{Artix7UART::MIN_INPUT_V.to_s(2).rjust(8, '0')} LSB", opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
     horizontal_2 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X)
     label_4 = FXLabel.new(horizontal_2, 'OpCode: ', opts: LABEL_NORMAL, padTop: 2) {|label_4| label_4.font = @app.fonts[:bold]}
-    # TODO: Give real functionality to the next widget.
     lb_0 = FXListBox.new(horizontal_2, opts: LISTBOX_NORMAL) do |lb|
       # fill box
       lb.fillItems(['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SRA', 'SRL', 'NOR'])
-      # select current item
+      # set default value
       lb.currentItem = 0
       # features
       lb.numVisible = lb.numItems
       # functionality
       lb.connect(SEL_COMMAND) do |sender, selector, data|
-        case data
-          when 0
-            
-          when 1
-            
-          else
-            
-        end
+        # update related label according to selected item
+        @label_5.text = "-  MSB " << Artix7UART::OPCODES[Artix7UART::OPCODES.keys[data]].to_s(2).rjust(8, '0') << " LSB"
       end
     end
-    label_5 = FXLabel.new(horizontal_2, '-  MSB 10101010 LSB', opts: LABEL_NORMAL, padLeft: 6, padTop: 2)
+    # default selected opcode is ADD
+    @label_5 = FXLabel.new(horizontal_2, '-  MSB 00100000 LSB', opts: LABEL_NORMAL, padLeft: 6, padTop: 2)
     horizontal_3 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X, padBottom: 6, padLeft: 7, padRight: 6)
-    button_0 = FXButton.new(horizontal_3, '&Send', opts: BUTTON_NORMAL|LAYOUT_FILL_X)
+    button_0 = FXButton.new(horizontal_3, '&Send', opts: BUTTON_NORMAL|LAYOUT_FILL_X) do |b|
+      result, zero, carry = @artix7_uart.send_inputs(tf_0.text.to_i, tf_1.text.to_i, Artix7UART::OPCODES[Artix7UART::OPCODES.keys[lb_0.currentItem]])
+      if(result)
+        
+      end
+    end
     
     group_box_1 = FXGroupBox.new(vertical_0, 'ALU output', LAYOUT_FILL_X|FRAME_LINE) {|gb1| gb1.font = @app.fonts[:bold]}
     horizontal_4 = FXHorizontalFrame.new(group_box_1, opts: LAYOUT_FILL_X)
@@ -78,7 +77,7 @@ module Fox; class MainWindow < FXMainWindow
     
     # painter
     Painter.paint(App::MAIN_COLOR, self, vertical_0, group_box_0, group_box_1, horizontal_0, label_0, horizontal_1,
-                  label_1, horizontal_2, label_2, label_3, label_4, label_5, lb_0, horizontal_3, horizontal_4, label_6, label_7,
+                  @label_1, horizontal_2, label_2, @label_3, label_4, @label_5, lb_0, horizontal_3, horizontal_4, label_6, label_7,
                   horizontal_5, horizontal_6, horizontal_7, label_8, label_9, label_10, label_11, label_12, label_13, label_14)
     Painter.paint(FXColor::White, tf_0, tf_1)
   end
@@ -94,5 +93,25 @@ module Fox; class MainWindow < FXMainWindow
     text.normalText = App::VERSION
     Painter.paint(FXColor::LightSkyBlue, status_bar)
     text.backColor = FXRGB(124, 203, 250)
+  end
+  
+  # @param parent_packer [FXPacker]
+  # @param related_label [String]
+  def create_text_field(parent_packer, related_label)
+    FXTextField.new(parent_packer, 3, opts: TEXTFIELD_NORMAL|TEXTFIELD_INTEGER|TEXTFIELD_LIMITED) do |tf|
+      tf.text = Artix7UART::MIN_INPUT_V.to_s
+      tf.tipText = "[#{Artix7UART::MIN_INPUT_V}, #{Artix7UART::MAX_INPUT_V}]"
+      tf.connect(SEL_CHANGED) do |sender, selector, data|
+        v = data.to_i
+        # condition range
+        if(v < Artix7UART::MIN_INPUT_V)
+          sender.text = (v = Artix7UART::MIN_INPUT_V).to_s
+        elsif(v > Artix7UART::MAX_INPUT_V)
+          sender.text = (v = Artix7UART::MAX_INPUT_V).to_s
+        end
+        # update binary representation
+        instance_variable_get("@#{related_label}").text = "-  MSB #{v.to_s(2).rjust(8, '0')} LSB"
+      end
+    end
   end
 end; end
