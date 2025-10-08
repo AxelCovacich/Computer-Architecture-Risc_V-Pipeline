@@ -25,25 +25,25 @@ module Baud_rate_testbench;
 
     // Clock generation
     initial i_clk = 0;
-    always #41 i_clk = ~i_clk; // 12 MHz: 83 ns period -> 41.5 ns half-period, rounded to 41 ns (12.195 MHz actual)
+    always #4 i_clk = ~i_clk; // 12 MHz: 83 ns period -> 41.5 ns half-period, rounded to 41 ns (12.195 MHz actual)
 
     initial begin
 
-        i = 0;
         tick_count = 0;
         $display("Starting Baud Rate Generator testbench...");
 
         // Wait for stabilization
         #10;
 
-        // Loop to check multiple ticks
-        for (i = 0; i < 200; i = i + 1) begin
+        // Loop to check multiple ticks. Starts from cycle 1 to avoid initial conditions.
+        for (i = 1; i < 200; i = i + 1) begin
             @(posedge i_clk);
             if (o_tick) begin
                 tick_count = tick_count + 1;
                 $display("Tick #%0d at cycle %0d", tick_count, i);
                 // Check that the tick only lasts one cycle
                 @(posedge i_clk);
+                i = i + 1; // Increment cycle count
                 if (o_tick !== 0)
                     $display("FAIL: Tick did not return to zero after one cycle.");
             end
