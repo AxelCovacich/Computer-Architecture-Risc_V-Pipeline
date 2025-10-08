@@ -5,9 +5,9 @@ module Uart_Rx
     // number of bits of data to receive by default
     parameter NB_DATA = 8,
     // number of stop bits to expect (1 or 2)
-    parameter NB_STOP = 1,
-
-    )(
+    parameter NB_STOP = 1
+    )
+    (
     input wire i_clk,
     input wire i_rx,
     input wire i_baud_tick,
