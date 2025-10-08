@@ -2,8 +2,7 @@ module Fox; class MainWindow < FXMainWindow
 
   WIDTH = 290
   HEIGHT = 360
-
-  # WIP: ...
+  
   # @param app [App]
   def initialize(app)
     # initialize app
@@ -30,10 +29,12 @@ module Fox; class MainWindow < FXMainWindow
     horizontal_0 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X)
     label_0 = FXLabel.new(horizontal_0, 'Data A: ', opts: LABEL_NORMAL, padTop: 4) {|label_0| label_0.font = @app.fonts[:bold]}
     tf_0 = create_text_field(horizontal_0, 'label_1')
+    @tfs_prev_data = {tf_0.object_id => Artix7UART::MIN_INPUT_V}
     @label_1 = FXLabel.new(horizontal_0, "-  MSB #{Artix7UART::MIN_INPUT_V.to_s(2).rjust(8, '0')} LSB", opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
     horizontal_1 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X, padTop: 3)
     label_2 = FXLabel.new(horizontal_1, 'Data B: ', opts: LABEL_NORMAL, padTop: 4) {|label_2| label_2.font = @app.fonts[:bold]}
     tf_1 = create_text_field(horizontal_1, 'label_3')
+    @tfs_prev_data[tf_1.object_id] = Artix7UART::MIN_INPUT_V
     @label_3 = FXLabel.new(horizontal_1, "-  MSB #{Artix7UART::MIN_INPUT_V.to_s(2).rjust(8, '0')} LSB", opts: LABEL_NORMAL, padLeft: 6, padTop: 4)
     horizontal_2 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X)
     label_4 = FXLabel.new(horizontal_2, 'OpCode: ', opts: LABEL_NORMAL, padTop: 2) {|label_4| label_4.font = @app.fonts[:bold]}
@@ -41,44 +42,50 @@ module Fox; class MainWindow < FXMainWindow
       # fill box
       lb.fillItems(['ADD', 'SUB', 'AND', 'OR', 'XOR', 'SRA', 'SRL', 'NOR'])
       # set default value
-      lb.currentItem = 0
+      lb.currentItem = @prev_opcode_i = 0
       # features
       lb.numVisible = lb.numItems
       # functionality
       lb.connect(SEL_COMMAND) do |sender, selector, data|
-        # update related label according to selected item
-        @label_5.text = "-  MSB " << Artix7UART::OPCODES[Artix7UART::OPCODES.keys[data]].to_s(2).rjust(8, '0') << " LSB"
+        # update related label according to selected item if needed
+        if(data != @prev_opcode_i)
+          @prev_opcode_i = data
+          @label_5.text = "-  MSB " << Artix7UART::OPCODES[Artix7UART::OPCODES.keys[data]].to_s(2).rjust(8, '0') << " LSB"
+          reflect_results_outdated()
+          1
+        else
+          0
+        end
       end
     end
     # default selected opcode is ADD
     @label_5 = FXLabel.new(horizontal_2, '-  MSB 00100000 LSB', opts: LABEL_NORMAL, padLeft: 6, padTop: 2)
     horizontal_3 = FXHorizontalFrame.new(group_box_0, opts: LAYOUT_FILL_X, padBottom: 6, padLeft: 7, padRight: 6)
     button_0 = FXButton.new(horizontal_3, '&Send', opts: BUTTON_NORMAL|LAYOUT_FILL_X) do |b|
-      result, zero, carry = @artix7_uart.send_inputs(tf_0.text.to_i, tf_1.text.to_i, Artix7UART::OPCODES[Artix7UART::OPCODES.keys[lb_0.currentItem]])
-      if(result)
-        
+      # set functionality
+      b.connect(SEL_COMMAND) do |sender, selector, data|
+        update_results_widgets(*@artix7_uart.send_inputs(tf_0.text.to_i, tf_1.text.to_i, Artix7UART::OPCODES[Artix7UART::OPCODES.keys[lb_0.currentItem]]))
       end
     end
     
     group_box_1 = FXGroupBox.new(vertical_0, 'ALU output', LAYOUT_FILL_X|FRAME_LINE) {|gb1| gb1.font = @app.fonts[:bold]}
     horizontal_4 = FXHorizontalFrame.new(group_box_1, opts: LAYOUT_FILL_X)
     label_6 = FXLabel.new(horizontal_4, 'Result State:', opts: LABEL_NORMAL, padTop: 4) {|label_0| label_0.font = @app.fonts[:bold]}
-    label_7 = FXLabel.new(horizontal_4, 'Outdated against current inputs.', opts: LABEL_NORMAL, padTop: 4)
+    @label_7 = FXLabel.new(horizontal_4, 'Outdated against current inputs.', opts: LABEL_NORMAL, padTop: 4) {|l| l.textColor = FXColor::DarkRed}
     horizontal_5 = FXHorizontalFrame.new(group_box_1, opts: LAYOUT_FILL_X)
     label_8 = FXLabel.new(horizontal_5, 'Result:', opts: LABEL_NORMAL) {|label_0| label_0.font = @app.fonts[:bold]}
-    label_9 = FXLabel.new(horizontal_5, '13', opts: LABEL_NORMAL)
-    label_10 = FXLabel.new(horizontal_5, '-  MSB 00001101 LSB', opts: LABEL_NORMAL)
+    @label_9 = FXLabel.new(horizontal_5, Artix7UART::MIN_INPUT_V.to_s, opts: LABEL_NORMAL)
+    @label_10 = FXLabel.new(horizontal_5, "-  MSB #{Artix7UART::MIN_INPUT_V.to_s(2).rjust(8, '0')} LSB", opts: LABEL_NORMAL)
     horizontal_6 = FXHorizontalFrame.new(group_box_1, opts: LAYOUT_FILL_X)
     label_11 = FXLabel.new(horizontal_6, 'Zero:', opts: LABEL_NORMAL) {|label_0| label_0.font = @app.fonts[:bold]}
-    label_12 = FXLabel.new(horizontal_6, 'false', opts: LABEL_NORMAL)
+    @label_12 = FXLabel.new(horizontal_6, true.to_s, opts: LABEL_NORMAL) {|l| l.textColor = FXColor::DarkGreen}
     horizontal_7 = FXHorizontalFrame.new(group_box_1, opts: LAYOUT_FILL_X)
     label_13 = FXLabel.new(horizontal_7, 'Carry:', opts: LABEL_NORMAL) {|label_0| label_0.font = @app.fonts[:bold]}
-    label_14 = FXLabel.new(horizontal_7, 'false', opts: LABEL_NORMAL)
+    @label_14 = FXLabel.new(horizontal_7, false.to_s, opts: LABEL_NORMAL) {|l| l.textColor = FXColor::DarkRed}
     
     # painter
-    Painter.paint(App::MAIN_COLOR, self, vertical_0, group_box_0, group_box_1, horizontal_0, label_0, horizontal_1,
-                  @label_1, horizontal_2, label_2, @label_3, label_4, @label_5, lb_0, horizontal_3, horizontal_4, label_6, label_7,
-                  horizontal_5, horizontal_6, horizontal_7, label_8, label_9, label_10, label_11, label_12, label_13, label_14)
+    Painter.paint(App::MAIN_COLOR, self, vertical_0, *vertical_0.children, group_box_0, group_box_1, *group_box_0.children, *group_box_1.children, *horizontal_0.children,
+                  *horizontal_1.children, *horizontal_2.children, *horizontal_4.children, *horizontal_5.children, *horizontal_6.children, *horizontal_7.children)
     Painter.paint(FXColor::White, tf_0, tf_1)
   end
 
@@ -111,7 +118,30 @@ module Fox; class MainWindow < FXMainWindow
         end
         # update binary representation
         instance_variable_get("@#{related_label}").text = "-  MSB #{v.to_s(2).rjust(8, '0')} LSB"
+        # reflect if the results are outdate
+        if(@tfs_prev_data[sender.object_id] != v)
+          @tfs_prev_data[sender.object_id] = v
+          reflect_results_outdated()
+        end
+        1
       end
     end
+  end
+              
+  def update_results_widgets(result, zero, carry)
+    return if !result
+    @label_9.text = result.to_s
+    @label_10.text = "-  MSB #{result.to_s(2).rjust(8, '0')} LSB"
+    @label_12.text = zero.to_s
+    @label_12.textColor = zero ? FXColor::DarkGreen : FXColor::DarkRed
+    @label_14.text = carry.to_s
+    @label_12.textColor = carry ? FXColor::DarkGreen : FXColor::DarkRed
+    @label_7.text = 'Up to date with inputs chosen.'
+    @label_7.textColor = FXColor::DarkGreen
+  end
+              
+  def reflect_results_outdated
+    @label_7.text = 'Outdated against current inputs.'
+    @label_7.textColor = FXColor::DarkRed
   end
 end; end
