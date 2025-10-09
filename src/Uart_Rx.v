@@ -12,7 +12,7 @@ module Uart_Rx
     input wire i_rx,
     input wire i_baud_tick,
     output reg [NB_DATA-1:0] o_data,
-    output reg o_done
+    output reg o_done,
   );
 
   /* INTERNAL SIGNALS */
@@ -22,9 +22,10 @@ module Uart_Rx
   localparam DATA = 2'b10;
   localparam STOP = 2'b11;
 
-  reg [3:0] tick_count = 0; // to count ticks (16 per bit)
+  
   reg [$clog2(NB_DATA)-1:0] bit_count = 0; // to count bits received. [2:0] if NB_DATA=8
   reg [NB_DATA-1:0] shift_reg = 0; // to shift in received bits
+  reg [4:0] tick_count = 0; // to count ticks (16 per bit)
 
   always @(posedge i_clk) begin
 
@@ -41,7 +42,7 @@ module Uart_Rx
         end
       end
       START: begin
-        if (tick_count == 7) begin
+        if (tick_count == 8) begin
           r_state <= DATA;
           bit_count <= 0;
           shift_reg <= 0;
@@ -49,7 +50,7 @@ module Uart_Rx
         end
       end
       DATA: begin
-        if (tick_count == 15) begin
+        if (tick_count == 16) begin
           shift_reg <= {i_rx, shift_reg[NB_DATA-1:1]};
           bit_count <= bit_count + 1;
           if (bit_count == NB_DATA-1) begin
@@ -59,10 +60,19 @@ module Uart_Rx
         end
       end
       STOP: begin
-        if (tick_count == 15) begin
+        if (tick_count == 16) begin
+          if (i_rx == 1) begin
+            //successful reception
+            o_done <= 1;
+            o_data <= shift_reg;
+            //o_error <= 0; // Agregar un flag de error?
+          end
+          else begin
+            o_done <= 0;
+            o_data <= 0;
+            //o_error <= 1; // Agregar un flag de error?
+          end
           r_state <= IDLE;
-          o_done <= 1;
-          o_data <= shift_reg;
           tick_count <= 0;
         end
       end
