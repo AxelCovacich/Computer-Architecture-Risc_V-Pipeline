@@ -1,5 +1,6 @@
 /* Top supermodule, a control that orchestrates the whole HW */
-module Control
+module control
+  /* MODULE PARAMETERS */
   #(
     // number of bits of data to operate with by default
     parameter NB_DATA = 8,
@@ -26,7 +27,7 @@ module Control
   wire [NB_OPCODE-1:0] w_opcode_q;
 
   // latch "data A"
-  Flip_Flop data_a (
+  flip_flop data_a (
     .i_rst(i_rst),
     .clk(clk),
     .i_enable(i_enable_data_a),
@@ -35,7 +36,7 @@ module Control
   );
 
   // latch "data B"
-  Flip_Flop data_b (
+  flip_flop data_b (
     .i_rst(i_rst),
     .clk(clk),
     .i_enable(i_enable_data_b),
@@ -44,7 +45,7 @@ module Control
   );
 
   // latch "opcode" (only 6 LSB of i_data are used)
-  Flip_Flop #(.NB_DATA(NB_OPCODE)) opcode (
+  flip_flop #(.NB_DATA(NB_OPCODE)) opcode (
     .i_rst(i_rst),
     .clk(clk),
     .i_enable(i_enable_opcode),

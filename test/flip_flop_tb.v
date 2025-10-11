@@ -21,7 +21,7 @@ module Flip_Flop_testbench;
   always #1 clk = ~clk;
 
   /* UNIT UNDER TEST */
-  Flip_Flop uut (
+  flip_flop uut (
     .i_rst(i_rst),
 		.clk(clk),
     .i_enable(i_enable),
@@ -50,7 +50,7 @@ module Flip_Flop_testbench;
     if(o_q !== i_d) // 0
       $display("FAIL #%d: o_q !== i_d after i_enable === HIGH_S.", assert_n);  
     i_rst = HIGH_S;
-   @(negedge clk);
+    @(negedge clk);
     assert_n = assert_n + 1;
     if(o_q !== ZERO_V) // 1
       $display("FAIL #%d: o_q !== ZERO_V after i_rst === HIGH_S.", assert_n);
