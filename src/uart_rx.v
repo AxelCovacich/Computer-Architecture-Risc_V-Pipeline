@@ -2,7 +2,7 @@
 module UART_rx
   /* MODULE PARAMETERS */
   #(
-    // number of bits, bulk of data to hold by default
+    // number of bits (must be a power of 2), bulk of data to hold by default
     parameter NB_DATA = 8
   )
   /* MODULE I/O PORT DECLARATION */
@@ -13,7 +13,7 @@ module UART_rx
   );
 
   /* BODY */
-  // AUX FUNCTIONS
+  /* AUX FUNCTIONS */
   function integer clog2
   (
     input integer v
@@ -27,17 +27,20 @@ module UART_rx
   endfunction  
   
   /* CONSTANTS */
-  // don't use an odd number for next constant
+  // don't use an odd number for next constant (must make sense with the BRG)
   localparam OVERSAMPLING_FACTOR = 16;
   // number of bits, for the oversampling counter
   localparam NB_OS_COUNTER = clog2(OVERSAMPLING_FACTOR);
   // number of bits, for the current bit index counter 
   localparam NB_CBI_COUNTER = clog2(NB_DATA);
   // possible states of the FSM (IDLE_S -> START_S -> DATA_S -> STOP_S -> IDLE_S -> ...)
-  localparam [1:0] IDLE_S = 2'b00;
-  localparam [1:0] START_S = 2'b01;
-  localparam [1:0] DATA_S = 2'b10;
-  localparam [1:0] STOP_S = 2'b11;
+  localparam IDLE_S = 2'b00;
+  localparam START_S = 2'b01;
+  localparam DATA_S = 2'b10;
+  localparam STOP_S = 2'b11;
+  // flag states
+  localparam LOW_S = 0;
+  localparam HIGH_S = 1;
   
   /* INTERNAL AUX REGISTERS */ 
   // FSM state
@@ -52,7 +55,7 @@ module UART_rx
     if(i_rst) begin
       // reset every single internal and output registers
       o_rx_data <= {NB_DATA{1'b0}};
-      o_rx_data_rdy <= 0;
+      o_rx_data_rdy <= LOW_S;
       state <= IDLE_S;
       os_counter <= {NB_OS_COUNTER{1'b0}};
       cbi_counter <= {NB_CBI_COUNTER{1'b0}};
@@ -60,7 +63,7 @@ module UART_rx
       case(state)
         IDLE_S: begin
           // enough time given to consume the output
-          o_rx_data_rdy <= 0;
+          o_rx_data_rdy <= LOW_S;
           // if UART start bit received
           if(!i_rx) begin
             if(os_counter == ((OVERSAMPLING_FACTOR / 2) - 1)) begin
@@ -88,7 +91,7 @@ module UART_rx
           if(os_counter == {NB_OS_COUNTER{1'b0}}) begin
             // time to sample (we are in the middle of the bit data here)
             o_rx_data[cbi_counter] <= i_rx;
-            // treatment differs depending on if this is the last bit to collect
+            // treatment differs depending on if this is the last data bit to collect
             if(cbi_counter < {NB_CBI_COUNTER{1'b1}}) begin
               // not the last bit
               cbi_counter <= cbi_counter + 1;
@@ -107,7 +110,7 @@ module UART_rx
         end
         STOP_S: begin
           // o_rx_data ready to be consumed
-          o_rx_data_rdy <= 1;
+          o_rx_data_rdy <= HIGH_S;
           // we don't really care if this is a high bit (testbenching it), just count
           if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
             // consider the stop bit, well received

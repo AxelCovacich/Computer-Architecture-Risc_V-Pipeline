@@ -1,84 +1,117 @@
 /* UART Transmitter */
-module Uart_Tx
+module UART_tx
   /* MODULE PARAMETERS */
   #(
-    // number of bits of data to transmit by default
-    parameter NB_DATA = 8,
-    // number of stop bits to send (1 or 2)
-    parameter NB_STOP = 1
-    )
-    (
-    input wire i_clk,
-    input wire i_tx_start,
-    input wire [NB_DATA-1:0] i_data,
-    input wire i_baud_tick,
-    output reg o_tx,
-    output reg o_tx_done
-    );
-
-    /* INTERNAL SIGNALS */
-    reg [1:0] t_state;
-    reg [NB_DATA-1:0] data_reg;
-    reg [$clog2(NB_DATA)-1:0] bit_count = 0; // to count bits transmitted. [2:0] if NB_DATA=8
-    reg [4:0] tick_count = 0; // to count ticks (16 per bit)
-
-    localparam IDLE = 2'b00;
-    localparam START = 2'b01;
-    localparam DATA = 2'b10;
-    localparam STOP = 2'b11;
-
+    // number of bits (must be a power of 2), bulk of data to transmit per transmission by default
+    parameter NB_DATA = 8
+  )
+  (
+    input wire i_brg_tick, i_rst, i_tx_start,
+    input wire [NB_DATA-1:0] i_tx_data,
+    output reg o_tx, o_tx_done
+  );
+  
+  /* BODY */
+  /* AUX FUNCTIONS */
+  function integer clog2
+  (
+    input integer v
+  );
     integer i;
-
-    initial begin
-      o_tx = 1'b1; // line is idle high
-      o_tx_done = 1'b0;
-      t_state = IDLE;
-      bit_count = 0;
-      tick_count = 0;
+    begin
+      clog2 = 0;
+      for(i = (v - 1); i > 0; i = (i >> 1))
+        clog2 = clog2 + 1;
     end
+  endfunction
 
-    always @(posedge i_clk) begin
-        if(i_baud_tick) begin
-            tick_count <= tick_count + 1;
+  /* CONSTANTS */
+  // don't use an odd number for next constant (must make sense with the BRG)
+  localparam OVERSAMPLING_FACTOR = 16;
+  // number of bits, for the oversampling counter
+  localparam NB_OS_COUNTER = clog2(OVERSAMPLING_FACTOR);
+  // number of bits, for the current bit index counter 
+  localparam NB_CBI_COUNTER = clog2(NB_DATA);
+  // possible states of the FSM (IDLE_S -> START_S -> DATA_S -> STOP_S -> IDLE_S -> ...)
+  localparam IDLE_S = 2'b00;
+  localparam START_S = 2'b01;
+  localparam DATA_S = 2'b10;
+  localparam STOP_S = 2'b11;
+  // flag states
+  localparam LOW_S = 0;
+  localparam HIGH_S = 1;
+  
+  /* INTERNAL AUX REGISTERS */
+  // FSM state
+  reg [1:0] state;
+  // oversampling ticks counter
+  reg [NB_OS_COUNTER-1:0] os_counter;
+  // current bit index (of the data being sent) counter
+  reg [NB_CBI_COUNTER-1:0] cbi_counter;
+
+  /* RTL */
+  always @(posedge i_brg_tick) begin
+    if(i_rst) begin
+      // reset every single internal and output registers
+      o_tx <= HIGH_S;
+      o_tx_done <= HIGH_S;
+      state <= IDLE_S;
+      os_counter <= {NB_OS_COUNTER{1'b0}};
+      cbi_counter <= {NB_CBI_COUNTER{1'b0}};
+    end else begin
+      case(state)
+        IDLE_S: begin
+          // ensure that at any moment, data can be sent; and the idle UART output
+          o_tx_done <= HIGH_S;
+          o_tx <= HIGH_S;
+          if(i_tx_start) begin
+            // tx has been triggered
+            state <= START_S;
+          end
         end
-
-        case(t_state)
-            IDLE: begin
-                o_tx <= 1'b1;
-                o_tx_done <= 1'b0;
-                if(i_tx_start) begin
-                    t_state <= START;
-                    data_reg <= i_data;
-                    tick_count <= 0;
-                end
+        START_S: begin
+          // i_tx_data shall not be modified from now on
+          o_tx_done <= LOW_S;
+          // start bit
+          o_tx <= LOW_S;
+          if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
+            // time to send the data
+            state <= DATA_S;
+            os_counter <= {NB_OS_COUNTER{1'b0}};
+          end else begin
+            os_counter <= os_counter + 1;       
+          end    
+        end
+        DATA_S: begin
+          // be sending the correct bit
+          o_tx <= i_tx_data[cbi_counter];
+          if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
+            // treatment differs depending on if this was the last data bit to send
+            if(cbi_counter < {NB_CBI_COUNTER{1'b1}}) begin
+              // not the last bit
+              cbi_counter <= cbi_counter + 1;
+            end else begin
+              // it was the last bit
+              cbi_counter <= {NB_CBI_COUNTER{1'b0}};
+              state <= STOP_S;
             end
-            START: begin
-                o_tx <= 1'b0; // start bit
-                if(tick_count == 16) begin
-                    t_state <= DATA;
-                    tick_count <= 0;
-                    bit_count <= 0;
-                end
-            end
-            DATA: begin
-                o_tx <= data_reg[bit_count];
-                if(tick_count == 16) begin
-                    tick_count <= 0;
-                    bit_count <= bit_count + 1;
-                    if(bit_count == NB_DATA - 1) begin
-                        t_state <= STOP;
-                    end
-                end
-            end
-            STOP: begin
-                o_tx <= 1'b1; // stop bit
-                if(tick_count == 16) begin
-                    tick_count <= 0;
-                    t_state <= IDLE;
-                    o_tx_done <= 1'b1;
-                end
-            end
-        endcase
+            // either case, cbi_counter must be reset
+            os_counter <= {NB_OS_COUNTER{1'b0}};
+          end else begin
+            os_counter <= os_counter + 1;
+          end
+        end
+        STOP_S: begin
+          // stop bit
+          o_tx <= HIGH_S;
+          if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
+            state <= IDLE_S;
+            os_counter <= {NB_OS_COUNTER{1'b0}};
+          end else begin
+            os_counter <= os_counter + 1;       
+          end
+        end
+      endcase
     end
-
+  end
 endmodule
