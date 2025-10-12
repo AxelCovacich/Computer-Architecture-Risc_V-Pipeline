@@ -1,6 +1,6 @@
 `timescale 10ns / 1ns
 
-module ALU_8_op_testbench;
+module ALU_8_op_tb;
   /* PREPARATION */
   // constants for I/O for uut
   localparam NB_DATA = 8;

@@ -1,7 +1,7 @@
 `timescale 10ps / 10ps
 
 /* This testbench is focused on one use-case, with the tested module default parameters values */
-module baud_rate_testbench;
+module baud_rate_tb;
   /*PREPARATION*/
   // I/O for uut
   reg clk, i_rst;

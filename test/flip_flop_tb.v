@@ -1,6 +1,6 @@
 `timescale 10ns / 1ns
 
-module Flip_Flop_testbench;
+module Flip_Flop_tb;
   /* PREPARATION */
   // I/O for uut
   localparam NB_DATA = 8;

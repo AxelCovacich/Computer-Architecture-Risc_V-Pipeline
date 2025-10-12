@@ -21,10 +21,7 @@ module baud_rate_generator
   );
 
   /* BODY */
-  localparam OVERSAMPLING_FACTOR = 16;
-  localparam CLKS_PER_TICK = (CLK_FREQ / (BAUD_RATE * OVERSAMPLING_FACTOR));
-
-  // aux function
+  /* AUX FUNCTIONS */
   function integer clog2
   (
     input integer v
@@ -37,25 +34,25 @@ module baud_rate_generator
     end
   endfunction  
 
+  /* CONSTANTS */
+  localparam OVERSAMPLING_FACTOR = 16;
+  localparam CLKS_PER_TICK = (CLK_FREQ / (BAUD_RATE * OVERSAMPLING_FACTOR));
+
+  /* INTERNAL AUX REGISTERS */
   // internal counter
   reg [(clog2(CLKS_PER_TICK))-1:0] clk_count;
 
   /* RTL */
   always @(posedge clk) begin
-    if(i_rst)
-      begin
-        clk_count <= 0;
-        o_brg_tick <= 0;
-      end
-    else if (clk_count == (CLKS_PER_TICK - 1))
-      begin
-        clk_count <= 0;
-        o_brg_tick <= 1;
-      end
-    else
-      begin
-        clk_count <= (clk_count + 1);
-        o_brg_tick <= 0;
-      end
+    if(i_rst) begin
+      clk_count <= 0;
+      o_brg_tick <= 0;
+    end else if(clk_count == (CLKS_PER_TICK - 1)) begin
+      clk_count <= 0;
+      o_brg_tick <= 1;
+    end else begin
+      clk_count <= (clk_count + 1);
+      o_brg_tick <= 0;
+    end
   end
 endmodule
