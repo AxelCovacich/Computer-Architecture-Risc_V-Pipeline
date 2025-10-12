@@ -22,10 +22,10 @@ module UART_rx_tb;
   localparam NB_OS_COUNTER = 4;
   localparam NB_CBI_COUNTER = 3;
   // possible states of the FSM
-  localparam [1:0] IDLE_S = 2'b00;
-  localparam [1:0] START_S = 2'b01;
-  localparam [1:0] DATA_S = 2'b10;
-  localparam [1:0] STOP_S = 2'b11;
+  localparam IDLE_S = 2'b00;
+  localparam START_S = 2'b01;
+  localparam DATA_S = 2'b10;
+  localparam STOP_S = 2'b11;
   // variables to use on TVG
   integer assert_n = -1;
   
@@ -62,9 +62,9 @@ module UART_rx_tb;
         $display("FAIL #%d: non-expected values on outputs.", assert_n);
         $display(" o_rx_data = %b (exp: %b)", o_rx_data, exp_rx_data);
         $display(" o_rx_data_rdy = %b (exp: %b)", o_rx_data_rdy, exp_rx_data_rdy);
-        $display(" state = %b (exp: %b)", uut.state, exp_state);
-        $display(" os_counter = %d (exp: %d)", uut.os_counter, exp_os_counter);
-        $display(" cbi_counter = %d (exp: %d)", uut.cbi_counter, exp_cbi_counter);
+        $display(" uut.state = %b (exp: %b)", uut.state, exp_state);
+        $display(" uut.os_counter = %d (exp: %d)", uut.os_counter, exp_os_counter);
+        $display(" uut.cbi_counter = %d (exp: %d)", uut.cbi_counter, exp_cbi_counter);
       end
     end
   endtask

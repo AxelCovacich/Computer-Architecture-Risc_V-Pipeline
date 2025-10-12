@@ -1,153 +1,165 @@
-`timescale 10ns / 1ns
-module Uart_Tx_testbench;
-    /* PREPARATION */
-    // Constants for UUT
-    localparam NB_DATA = 8;
-    localparam NB_STOP = 1;
-    
-    reg [7:0] test_byte;
+`timescale 1ns / 1ns
 
-    // I/O for UUT
-    reg i_clk;
-    reg i_tx_start;
-    reg [NB_DATA-1:0] i_data;
-    reg i_baud_tick;
-    wire o_tx;
-    wire o_tx_done;
-    // Clock generation: 12MHz (period 83.33ns)
-    initial i_clk = 0;
-    always #4 i_clk = ~i_clk; // 12MHz: 83 ns period -> 41.5 ns half-period, rounded to 41 ns (12.195 MHz)
-
-
-    // Instantiate the Unit Under Test (UUT)
-    Uart_Tx #(
-        .NB_DATA(NB_DATA),
-        .NB_STOP(NB_STOP)
-    ) uut (
-        .i_clk(i_clk),
-        .i_tx_start(i_tx_start),
-        .i_data(i_data),
-        .i_baud_tick(i_baud_tick),
-        .o_tx(o_tx),
-        .o_tx_done(o_tx_done)
+/*  
+* Some clarifications: it might be seen some "magic numbers" in the TVG on how many negedges await
+*  and so on. This was done conscientiously, as we are testing the module using its default
+*  parameters values. So those numbers were calculated "by hand" and there's no need to provide a
+*  runtime calculus, as this module doesn't accept parameters, hence everything is fixed.
+*/
+module UART_tx_tb;
+  /* PREPARATION */
+  // constants for I/O for uut
+  localparam NB_DATA = 8; 
+  // I/O for UUT
+  reg i_brg_tick, i_rst, i_tx_start;
+  reg [NB_DATA-1:0] i_tx_data;
+  wire o_tx, o_tx_done;
+  // constants to use on TVG
+  localparam LOW_S = 0; 
+  localparam HIGH_S = 1;
+  localparam ZERO_V = 0;
+  localparam [NB_DATA-1:0] EXAMPLE_TX_DATA_V = 8'b01010101;
+  // next hardcoded values are being based on the UART_tx instantiation with default params values
+  localparam NB_OS_COUNTER = 4;
+  localparam NB_CBI_COUNTER = 3;
+  // possible states of the FSM
+  localparam IDLE_S = 2'b00;
+  localparam START_S = 2'b01;
+  localparam DATA_S = 2'b10;
+  localparam STOP_S = 2'b11;
+  // variables to use on TVG
+  integer assert_n = -1;
+  
+  // this mimics a baud_rate_generator output, instantiated with its default params values
+  initial i_brg_tick = 0;
+  always #1625 i_brg_tick = ~i_brg_tick;  
+  
+  /* UNIT UNDER TEST */
+  UART_tx uut (
+    .i_brg_tick(i_brg_tick),
+    .i_rst(i_rst),
+    .i_tx_start(i_tx_start),
+    .i_tx_data(i_tx_data),
+    .o_tx(o_tx),
+    .o_tx_done(o_tx_done)
+  );
+  
+  /* Auxiliary assertion task; displays message if fails */
+  task assert
+    (
+      input exp_tx,
+      input exp_tx_done,
+      input [1:0] exp_state,
+      input [NB_OS_COUNTER-1:0] exp_os_counter,
+      input [NB_CBI_COUNTER-1:0] exp_cbi_counter
     );
-
-
-    // Task to generate a single baud tick
-    task tick_once;
-    integer m;
     begin
-        // Esperar 39 ciclos de clock antes de generar el tick
-        for (m = 0; m < 39; m = m + 1) @(posedge i_clk);
-        i_baud_tick = 1;
-        @(posedge i_clk);
-        i_baud_tick = 0;
+      assert_n = assert_n + 1;
+      if((o_tx !== exp_tx) ||
+        (o_tx_done !== exp_tx_done) ||
+        (uut.state !== exp_state) ||
+        (uut.os_counter !== exp_os_counter) ||
+        (uut.cbi_counter !== exp_cbi_counter))
+      begin  
+        $display("FAIL #%d: non-expected values on outputs.", assert_n);
+        $display(" o_tx = %b (exp: %b)", o_tx, exp_tx);
+        $display(" o_tx_done = %b (exp: %b)", o_tx_done, exp_tx_done);
+        $display(" uut.state = %b (exp: %b)", uut.state, exp_state);
+        $display(" uut.os_counter = %d (exp: %d)", uut.os_counter, exp_os_counter);
+        $display(" uut.cbi_counter = %d (exp: %d)", uut.cbi_counter, exp_cbi_counter);
+      end
     end
-    endtask
-
-    // Task to wait n baud ticks
-    task wait_ticks(input integer n);
-        integer k;
-        begin
-            for (k = 0; k < n; k = k + 1) tick_once();
-        end
-    endtask
-
-    task send_byte_alu(input [7:0] byte);
-        begin
-            // start signal
-            i_tx_start = 1;
-            i_data = byte;
-            
-        end
-    endtask
-
-    task assert_tx_line(input [7:0] exp_byte);
-        integer n;
-        begin
-            // wait for start bit: muestrear a la mitad
-            wait (o_tx == 1'b0);
-            wait_ticks(8);
-            if (o_tx !== 1'b0) $error("Start bit wrong (got %b)", o_tx);
-
-            // Datos: LSB primero, muestrear cada 16 ticks
-            for (n = 0; n < 8; n = n + 1) begin
-                wait_ticks(16);
-                if (o_tx !== exp_byte[n]) $error("Data bit %0d wrong (got %b exp %b)", n, o_tx, exp_byte[n]);
-                test_byte[n] = o_tx;
-            end
-
-            // Stop: muestrear a la mitad
-            wait_ticks(16);
-            if (o_tx !== 1'b1) begin
-                $error("Stop bit wrong (got %b)", o_tx);
-            end
-            wait_ticks(8); // wait to finish the stop bit
-            
-            
-            if (test_byte !== exp_byte) begin
-                $error("Received byte mismatch (got %h exp %h)", test_byte, exp_byte);
-            end else begin
-                $display("Byte %02X transmitted correctly. Received %02X", exp_byte, test_byte);
-            end
-            
-        end
-endtask
-
-task test_uart_tx_byte(input [7:0] test_byte);
-    begin
-        // Start the sending process and the receiving check in parallel
-        fork
-            // Sending process. 
-            begin
-                send_byte_alu(test_byte);
-            end
-
-            // Receiving check process
-            begin
-                assert_tx_line(test_byte);
-            end
-        join
-    end
-endtask
-
-initial begin
-    // Initialize inputs
-    $display("Uart_Tx testbench started.");
-    i_tx_start = 0;
-    i_data = 0;
-    i_baud_tick = 0;
+  endtask
+  
+  /* TEST VECTOR GENERATOR */
+  initial begin
+    $display("UART tx testbench started. On failure, attend the one with lower #n first.");
+    // initialization of inputs to default values 
+    #1 i_tx_start = LOW_S;
+    i_tx_data = EXAMPLE_TX_DATA_V;
+    i_rst = LOW_S;
+    @(negedge i_brg_tick);
     
-    #100
-
-    test_uart_tx_byte(8'hA5);
-
-    i_tx_start = 0;
-    i_data = 0;
-    i_baud_tick = 0;
-    #5000
-
-    test_uart_tx_byte(8'h3C);
-
-    i_tx_start = 0;
-    i_data = 0;
-    i_baud_tick = 0;
-
-    #5000
-
-    test_uart_tx_byte(8'hFF);
-    i_tx_start = 0;
-    i_data = 0;
-    i_baud_tick = 0;
-
-    #5000
-
-    test_uart_tx_byte(8'h00);
-
-    $display("Uart_Tx testbench completed.");
-    $stop;
-end
-
+    /* reset behavior */
+    i_rst = HIGH_S;
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 0
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 1
+    i_rst = LOW_S;
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 2
     
-
+    /* idle state behavior */
+    i_tx_start = HIGH_S;
+    @(negedge i_brg_tick);
+    // 1 i_brg_tick of delay before actually starting the process of sending the data
+    assert(HIGH_S, HIGH_S, START_S, ZERO_V, ZERO_V); // 3
+    // we just want to send one byte, not an array of them
+    i_tx_start = LOW_S;
+    
+    /* start bit transmission */
+    @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, START_S, 1, ZERO_V); // 4
+    @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, START_S, 2, ZERO_V); // 5
+    repeat(13)
+      @(negedge i_brg_tick);
+    // at the edge of switching to the next state    
+    assert(LOW_S, LOW_S, START_S, 15, ZERO_V); // 6
+    @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, DATA_S, ZERO_V, ZERO_V); // 7
+    
+    /* data bit transmission */
+    @(negedge i_brg_tick);
+    // first bit (1)
+    assert(HIGH_S, LOW_S, DATA_S, 1, ZERO_V); // 8
+    @(negedge i_brg_tick);
+    assert(HIGH_S, LOW_S, DATA_S, 2, ZERO_V); // 9
+    repeat(13)
+      @(negedge i_brg_tick);   
+    assert(HIGH_S, LOW_S, DATA_S, 15, ZERO_V); // 10
+    @(negedge i_brg_tick);
+    // at the edge of switching to transmit the next bit
+    assert(HIGH_S, LOW_S, DATA_S, 0, 1); // 11
+    @(negedge i_brg_tick);
+    // second bit (0)
+    assert(LOW_S, LOW_S, DATA_S, 1, 1); // 12
+    repeat(14)
+      @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, DATA_S, 15, 1); // 13
+    @(negedge i_brg_tick);
+    // at the edge of switching to transmit the next bit
+    assert(LOW_S, LOW_S, DATA_S, 0, 2); // 14
+    @(negedge i_brg_tick);
+    // third bit (1)
+    assert(HIGH_S, LOW_S, DATA_S, 1, 2); // 15
+    // let the time pass, until the edge of switching to transmit the stop bit
+    repeat(94)
+      @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, DATA_S, 15, 7); // 16
+    @(negedge i_brg_tick);
+    assert(LOW_S, LOW_S, STOP_S, ZERO_V, ZERO_V); // 17
+    
+    /* stop bit transmission */
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, STOP_S, 1, ZERO_V); // 18
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, STOP_S, 2, ZERO_V); // 19
+    repeat(13)
+      @(negedge i_brg_tick);
+    // at the edge of switching to the next state
+    assert(HIGH_S, HIGH_S, STOP_S, 15, ZERO_V); // 20
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 21
+    // back to idle
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 22
+    // i_tx_start is still in LOW_S, so nothing shall change
+    @(negedge i_brg_tick);
+    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 23
+    
+    $display("UART tx testbench finished.");
+    $finish;
+  end
 endmodule

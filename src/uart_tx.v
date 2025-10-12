@@ -61,8 +61,9 @@ module UART_tx
     end else begin
       case(state)
         IDLE_S: begin
-          // ensure that at any moment, data can be sent; and the idle UART output
+          // at any moment, data can be sent
           o_tx_done <= HIGH_S;
+          // idle UART output
           o_tx <= HIGH_S;
           if(i_tx_start) begin
             // tx has been triggered
@@ -102,6 +103,8 @@ module UART_tx
           end
         end
         STOP_S: begin
+          // next i_tx_data can be queued now
+          o_tx_done <= HIGH_S;
           // stop bit
           o_tx <= HIGH_S;
           if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
