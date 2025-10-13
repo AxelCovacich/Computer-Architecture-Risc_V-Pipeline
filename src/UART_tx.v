@@ -6,7 +6,7 @@ module UART_tx
     parameter NB_DATA = 8
   )
   (
-    input wire i_brg_tick, i_rst, i_tx_start,
+    input wire clk, i_brg_tick, i_rst, i_tx_start,
     input wire [NB_DATA-1:0] i_tx_data,
     output reg o_tx, o_tx_done
   );
@@ -50,7 +50,7 @@ module UART_tx
   reg [NB_CBI_COUNTER-1:0] cbi_counter;
 
   /* RTL */
-  always @(posedge i_brg_tick) begin
+  always @(posedge clk) begin
     if(i_rst) begin
       // reset every single internal and output registers
       o_tx <= HIGH_S;
@@ -58,7 +58,8 @@ module UART_tx
       state <= IDLE_S;
       os_counter <= {NB_OS_COUNTER{1'b0}};
       cbi_counter <= {NB_CBI_COUNTER{1'b0}};
-    end else begin
+    end else if(i_brg_tick) begin
+      // i_brg_tick acts as the enable bit of the module
       case(state)
         IDLE_S: begin
           // at any moment, data can be sent

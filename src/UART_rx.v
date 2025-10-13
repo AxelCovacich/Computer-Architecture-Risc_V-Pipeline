@@ -7,7 +7,7 @@ module UART_rx
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire i_rx, i_brg_tick, i_rst,
+    input wire clk, i_rx, i_brg_tick, i_rst,
     output reg [NB_DATA-1:0] o_rx_data,
     output reg o_rx_data_rdy
   );
@@ -51,7 +51,7 @@ module UART_rx
   reg [NB_CBI_COUNTER-1:0] cbi_counter;
   
   /* RTL */
-  always @(posedge i_brg_tick) begin
+  always @(posedge clk) begin
     if(i_rst) begin
       // reset every single internal and output registers
       o_rx_data <= {NB_DATA{1'b0}};
@@ -59,7 +59,8 @@ module UART_rx
       state <= IDLE_S;
       os_counter <= {NB_OS_COUNTER{1'b0}};
       cbi_counter <= {NB_CBI_COUNTER{1'b0}};
-    end else begin
+    end else if(i_brg_tick) begin
+      // i_brg_tick acts as the enable bit of the module
       case(state)
         IDLE_S: begin
           // enough time given to consume the output

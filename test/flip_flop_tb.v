@@ -1,6 +1,6 @@
-`timescale 10ns / 1ns
+`timescale 10ps / 10ps
 
-module Flip_Flop_tb;
+module flip_flop_tb;
   /* PREPARATION */
   // I/O for uut
   localparam NB_DATA = 8;
@@ -16,9 +16,9 @@ module Flip_Flop_tb;
   // variables to use on TVG
   integer assert_n = 0;
   
-  // clock generation: 50MHz (period 20ns)
+  // clock generation: 12 MHz (period ~83.33 ns)
   initial clk = 0;
-  always #1 clk = ~clk;
+  always #4166 clk = ~clk;
 
   /* UNIT UNDER TEST */
   flip_flop uut (

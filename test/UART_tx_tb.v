@@ -1,4 +1,4 @@
-`timescale 1ns / 1ns
+`timescale 10ps / 10ps
 
 /*  
 * Some clarifications: it might be seen some "magic numbers" in the TVG on how many negedges await
@@ -11,7 +11,7 @@ module UART_tx_tb;
   // constants for I/O for uut
   localparam NB_DATA = 8; 
   // I/O for UUT
-  reg i_brg_tick, i_rst, i_tx_start;
+  reg clk, i_brg_tick, i_rst, i_tx_start;
   reg [NB_DATA-1:0] i_tx_data;
   wire o_tx, o_tx_done;
   // constants to use on TVG
@@ -30,12 +30,22 @@ module UART_tx_tb;
   // variables to use on TVG
   integer assert_n = -1;
   
+  // clock generation: 12 MHz (period ~83.33 ns)
+  initial clk = 0;
+  always #4166 clk = ~clk;
+  
   // this mimics a baud_rate_generator output, instantiated with its default params values
   initial i_brg_tick = 0;
-  always #1625 i_brg_tick = ~i_brg_tick;  
+  always begin
+    repeat(39) @(negedge clk);
+    i_brg_tick = 1;
+    @(negedge clk);
+    i_brg_tick = 0;
+  end  
   
   /* UNIT UNDER TEST */
   UART_tx uut (
+    .clk(clk),
     .i_brg_tick(i_brg_tick),
     .i_rst(i_rst),
     .i_tx_start(i_tx_start),
