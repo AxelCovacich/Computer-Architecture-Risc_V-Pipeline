@@ -55,7 +55,7 @@ module ALU_8_op_tb;
   initial begin
     $display("ALU_8_op testbench started. On failure, attend the one with lower #n first.");
     // initialization of inputs to default values
-    i_data_a = ZERO_V;
+    #1 i_data_a = ZERO_V;
     #1 i_data_b = ZERO_V;
     // next one is actually an invalid opcode
     #1 i_opcode = ZERO_V;

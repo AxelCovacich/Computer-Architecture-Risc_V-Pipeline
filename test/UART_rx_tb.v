@@ -21,7 +21,7 @@ module UART_rx_tb;
   // next hardcoded values are being based on the UART_rx instantiation with default params values
   localparam NB_OS_COUNTER = 4;
   localparam NB_CBI_COUNTER = 3;
-  // possible states of the FSM
+  // possible cyclic states of the FSM
   localparam IDLE_S = 2'b00;
   localparam START_S = 2'b01;
   localparam DATA_S = 2'b10;

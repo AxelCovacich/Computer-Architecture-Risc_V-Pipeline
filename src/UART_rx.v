@@ -7,7 +7,7 @@ module UART_rx
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire clk, i_rx, i_brg_tick, i_rst,
+    input wire clk, i_rst, i_rx, i_brg_tick,
     output reg [NB_DATA-1:0] o_rx_data,
     output reg o_rx_data_rdy
   );

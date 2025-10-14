@@ -22,7 +22,7 @@ module UART_tx_tb;
   // next hardcoded values are being based on the UART_tx instantiation with default params values
   localparam NB_OS_COUNTER = 4;
   localparam NB_CBI_COUNTER = 3;
-  // possible states of the FSM
+  // possible cyclic states of the FSM
   localparam IDLE_S = 2'b00;
   localparam START_S = 2'b01;
   localparam DATA_S = 2'b10;
@@ -104,7 +104,7 @@ module UART_tx_tb;
     i_tx_start = HIGH_S;
     @(negedge i_brg_tick);
     // 1 i_brg_tick of delay before actually starting the process of sending the data
-    assert(HIGH_S, HIGH_S, START_S, ZERO_V, ZERO_V); // 3
+    assert(HIGH_S, LOW_S, START_S, ZERO_V, ZERO_V); // 3
     // we just want to send one byte, not an array of them
     i_tx_start = LOW_S;
     
@@ -153,15 +153,15 @@ module UART_tx_tb;
     
     /* stop bit transmission */
     @(negedge i_brg_tick);
-    assert(HIGH_S, HIGH_S, STOP_S, 1, ZERO_V); // 18
+    assert(HIGH_S, LOW_S, STOP_S, 1, ZERO_V); // 18
     @(negedge i_brg_tick);
-    assert(HIGH_S, HIGH_S, STOP_S, 2, ZERO_V); // 19
+    assert(HIGH_S, LOW_S, STOP_S, 2, ZERO_V); // 19
     repeat(13)
       @(negedge i_brg_tick);
     // at the edge of switching to the next state
-    assert(HIGH_S, HIGH_S, STOP_S, 15, ZERO_V); // 20
+    assert(HIGH_S, LOW_S, STOP_S, 15, ZERO_V); // 20
     @(negedge i_brg_tick);
-    assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 21
+    assert(HIGH_S, LOW_S, IDLE_S, ZERO_V, ZERO_V); // 21
     // back to idle
     @(negedge i_brg_tick);
     assert(HIGH_S, HIGH_S, IDLE_S, ZERO_V, ZERO_V); // 22

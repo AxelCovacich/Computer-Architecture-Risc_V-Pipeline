@@ -1,4 +1,7 @@
-/* Interface between an #UART_rx and an #ALU_8_op. */
+/* 
+* Interface between an #UART_rx and an #ALU_8_op.
+* A wire goes to an #UART_tx too, for syncing.
+*/
 module UART_rx_ALU_8_op_interface
   /* MODULE PARAMETERS */
   #(
@@ -87,6 +90,7 @@ module UART_rx_ALU_8_op_interface
             // delay 1 clk cycle so inputs on the ALU propagate
             aux <= HIGH_S;
           end else begin
+            // pulse/flag the #UART_tx to send the ALU results
             o_send_alu_results <= HIGH_S;
             state <= GET_A_S;
           end

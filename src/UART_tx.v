@@ -6,7 +6,7 @@ module UART_tx
     parameter NB_DATA = 8
   )
   (
-    input wire clk, i_brg_tick, i_rst, i_tx_start,
+    input wire clk, i_rst, i_brg_tick, i_tx_start,
     input wire [NB_DATA-1:0] i_tx_data,
     output reg o_tx, o_tx_done
   );
@@ -62,18 +62,19 @@ module UART_tx
       // i_brg_tick acts as the enable bit of the module
       case(state)
         IDLE_S: begin
-          // at any moment, data can be sent
-          o_tx_done <= HIGH_S;
           // idle UART output
           o_tx <= HIGH_S;
-          if(i_tx_start) begin
+          if(i_tx_start & o_tx_done) begin
             // tx has been triggered
             state <= START_S;
+            // i_tx_data shall not be modified from now on
+            o_tx_done <= LOW_S;
+          end else begin
+            // at any moment, data can be sent
+            o_tx_done <= HIGH_S;
           end
         end
         START_S: begin
-          // i_tx_data shall not be modified from now on
-          o_tx_done <= LOW_S;
           // start bit
           o_tx <= LOW_S;
           if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
@@ -104,8 +105,6 @@ module UART_tx
           end
         end
         STOP_S: begin
-          // next i_tx_data can be queued now
-          o_tx_done <= HIGH_S;
           // stop bit
           o_tx <= HIGH_S;
           if(os_counter == (OVERSAMPLING_FACTOR - 1)) begin
