@@ -76,10 +76,12 @@ module UART_tx_ALU_8_op_interface_tb;
     $display("UART tx ALU 8 op interface testbench started. On failure, attend the one with lower #n first.");
     // initialization of inputs to default values
     #1 i_rst = LOW_S;
-    // imagine #UART_tx busy at first
-    i_tx_done = LOW_S;
-    i_result = ZERO_V;
-    i_zero = HIGH_S;
+    // #UART_tx starts idle
+    i_tx_done = HIGH_S;
+    // already the ALU's result is on the result buffer
+    i_result = EXAMPLE_RESULT_V;
+    // logic flags, due to the data in the result buffer
+    i_zero = LOW_S;
     i_carry = LOW_S;
     // tx not triggered yet
     i_send_alu_results = LOW_S;
@@ -106,37 +108,36 @@ module UART_tx_ALU_8_op_interface_tb;
     
     /* send result state */
     @(negedge clk);
-    // i_tx_done still low (means #UART_tx busy)
-    assert(ZERO_V, LOW_S, LOW_S, SEND_RESULT_S, 2'b11); // 5
-    // #UART_tx idle; next shall be just a pulse
-    i_tx_done = HIGH_S;
-    // simulate other than ZERO_V on the ALU result, and flag values
-    i_result = EXAMPLE_RESULT_V;
-    i_zero = LOW_S;
-    // imagine result of an ADD operation that generated a carry
-    i_carry = HIGH_S;
+    assert(EXAMPLE_RESULT_V, HIGH_S, LOW_S, SEND_RESULT_S, 2'b00); // 5
+    // while i_tx_done is still high (hence didn't capture the trigger) nothing happens
     @(negedge clk);
-    assert(EXAMPLE_RESULT_V, HIGH_S, LOW_S, SEND_FLAGS_S, 2'b01); // 6
+    assert(EXAMPLE_RESULT_V, HIGH_S, LOW_S, SEND_RESULT_S, 2'b00); // 6
     i_tx_done = LOW_S;
+    @(negedge clk);
+    // now it does
+    assert(EXAMPLE_RESULT_V, LOW_S, LOW_S, SEND_FLAGS_S, 2'b00); // 7
     
     /* send flags state */
     @(negedge clk);
-    assert(EXAMPLE_RESULT_V, LOW_S, HIGH_S, SEND_FLAGS_S, 2'b01); // 7
-    // it takes some time to actually send the first byte
-    repeat(10)
-      @(negedge clk);
-    assert(EXAMPLE_RESULT_V, LOW_S, HIGH_S, SEND_FLAGS_S, 2'b01); // 8
-    // #UART_tx idle; next shall be just a pulse
+    // while i_tx_done remains low, nothing happens
+    assert(EXAMPLE_RESULT_V, LOW_S, LOW_S, SEND_FLAGS_S, 2'b00); // 8
     i_tx_done = HIGH_S;
     @(negedge clk);
-    assert(8'b00000001, HIGH_S, HIGH_S, IDLE_S, 2'b01); // 9
+    // now it does
+    assert(8'b00000000, HIGH_S, HIGH_S, SEND_FLAGS_S, 2'b00); // 9
+    @(negedge clk);
+    // while i_tx_done is still high (hence didn't capture the trigger) nothing happens
+    assert(8'b00000000, HIGH_S, HIGH_S, SEND_FLAGS_S, 2'b00); // 10
     i_tx_done = LOW_S;
+    @(negedge clk);
+    // now it does
+    assert(8'b00000000, LOW_S, HIGH_S, IDLE_S, 2'b00); // 11
     
     /* cycling correctly */
     @(negedge clk);
-    assert(8'b00000001, LOW_S, LOW_S, IDLE_S, 2'b01); // 10
+    assert(8'b00000000, LOW_S, LOW_S, IDLE_S, 2'b00); // 12
     @(negedge clk);
-    assert(8'b00000001, LOW_S, LOW_S, IDLE_S, 2'b01); // 11
+    assert(8'b00000000, LOW_S, LOW_S, IDLE_S, 2'b00); // 13
     // the whole cycle goes on again
     
     $display("UART tx ALU 8 op interface testbench finished.");

@@ -68,24 +68,24 @@ module UART_tx_ALU_8_op_interface
             o_tx_start <= HIGH_S;
             // cache flags
             flags_cache <= {i_zero, i_carry};
+          end else begin
+            // UART already sending result, go to flags
+            o_tx_start <= LOW_S;
             state <= SEND_FLAGS_S;
-          end   
+          end
         end
         SEND_FLAGS_S: begin
-          if(!aux) begin
-            // this is just to introduce 1 clk cycle delay, needed
-            aux <= HIGH_S;
-            o_tx_start <= LOW_S;
-          end else begin
             // check if #UART_tx is on its IDLE_S
             if(i_tx_done) begin
-              // copy the cached #ALU_8_op flags to the #UART_tx data 
+              // wait until #UART_tx is done sending the result
               o_tx_data <= {6'b000000, flags_cache};
-              // next flag shall be just a pulse
               o_tx_start <= HIGH_S;
+              aux <= HIGH_S;
+            end else if(aux) begin 
+              // UART already sending flags, go to idle
+              o_tx_start <= LOW_S;
               state <= IDLE_S;
             end
-          end
         end
       endcase
     end

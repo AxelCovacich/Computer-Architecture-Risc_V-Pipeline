@@ -3,10 +3,10 @@ set_property PACKAGE_PIN B18 [get_ports i_rst]
 set_property IOSTANDARD LVCMOS33 [get_ports i_rst]
 set_property PULLTYPE PULLDOWN [get_ports i_rst]
 # UART related
-set_property PACKAGE_PIN J18 [get_ports i_rx]
+set_property PACKAGE_PIN J17 [get_ports i_rx]
 set_property IOSTANDARD LVCMOS33 [get_ports i_rx]
 set_property PULLTYPE PULLUP [get_ports i_rx]
-set_property PACKAGE_PIN J17 [get_ports o_tx]
+set_property PACKAGE_PIN J18 [get_ports o_tx]
 set_property IOSTANDARD LVCMOS33 [get_ports o_tx]
 set_property DRIVE 4 [get_ports o_tx]
 # clock

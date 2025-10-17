@@ -1,7 +1,7 @@
 # UART interface to the Artix-7 FPGA. Customized purpose.
 class Artix7UART
   
-  DEFAULT_PORT = "COM6".freeze
+  DEFAULT_PORT = "COM7".freeze
   BAUD_RATE = 19200
   SAFETY_DELAY = 0.01
   MIN_INPUT_V = 0
@@ -32,6 +32,7 @@ class Artix7UART
         sleep(SAFETY_DELAY)
       end
       # receive bytes (result byte, and another one in which the zero and carry flags are encoded as: 0b000000ZC)
+      sleep(SAFETY_DELAY)
       result = @serial.getbyte
       encoded_zc = @serial.getbyte
       zero = (encoded_zc & 2) == 2
@@ -39,7 +40,7 @@ class Artix7UART
       return [result, zero, carry]
     end
     # something went wrong
-    false
+    [false, false, false]
   end
   
   def disconnect

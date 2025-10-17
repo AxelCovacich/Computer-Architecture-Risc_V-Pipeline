@@ -65,6 +65,7 @@ module Fox; class MainWindow < FXMainWindow
       # set functionality
       b.connect(SEL_COMMAND) do |sender, selector, data|
         update_results_widgets(*@artix7_uart.send_inputs(tf_0.text.to_i, tf_1.text.to_i, Artix7UART::OPCODES[Artix7UART::OPCODES.keys[lb_0.currentItem]]))
+        1
       end
     end
     
@@ -135,7 +136,7 @@ module Fox; class MainWindow < FXMainWindow
     @label_12.text = zero.to_s
     @label_12.textColor = zero ? FXColor::DarkGreen : FXColor::DarkRed
     @label_14.text = carry.to_s
-    @label_12.textColor = carry ? FXColor::DarkGreen : FXColor::DarkRed
+    @label_14.textColor = carry ? FXColor::DarkGreen : FXColor::DarkRed
     @label_7.text = 'Up to date with inputs chosen.'
     @label_7.textColor = FXColor::DarkGreen
   end
