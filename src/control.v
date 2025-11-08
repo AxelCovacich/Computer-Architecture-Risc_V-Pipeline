@@ -34,19 +34,13 @@ module control
     .o_brg_tick(w_brg_tick)
   );
   
-  UART_rx urx (
+  UART uart(
     .clk(clk),
     .i_rst(i_rst),
+    .i_brg_tick(w_brg_tick),
     .i_rx(i_rx),
-    .i_brg_tick(w_brg_tick),
     .o_rx_data(w_rx_data),
-    .o_rx_data_rdy(w_rx_data_rdy)
-  );
-  
-  UART_tx utx (
-    .clk(clk),
-    .i_rst(i_rst),
-    .i_brg_tick(w_brg_tick),
+    .o_rx_data_rdy(w_rx_data_rdy),
     .i_tx_start(w_tx_start),
     .i_tx_data(w_tx_data),
     .o_tx(o_tx),

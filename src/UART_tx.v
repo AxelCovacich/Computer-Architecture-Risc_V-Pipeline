@@ -5,6 +5,7 @@ module UART_tx
     // number of bits (must be a power of 2), bulk of data to transmit per transmission by default
     parameter NB_DATA = 8
   )
+  /* MODULE I/O PORT DECLARATION */
   (
     input wire clk, i_rst, i_brg_tick, i_tx_start,
     input wire [NB_DATA-1:0] i_tx_data,

@@ -79,21 +79,17 @@ module UART_rx_ALU_8_op_interface
             if(!aux) begin
               // some MSB might be discarded for o_opcode
               o_opcode <= i_rx_data[NB_OPCODE-1:0];
-              state <= WAIT_ALU_RESULT_S;   
+              state <= WAIT_ALU_RESULT_S;
+              aux <= HIGH_S;   
             end
           end else begin
             aux <= LOW_S;
           end
         end
         WAIT_ALU_RESULT_S: begin
-          if(!aux) begin
-            // delay 1 clk cycle so inputs on the ALU propagate
-            aux <= HIGH_S;
-          end else begin
-            // pulse/flag the #UART_tx to send the ALU results
-            o_send_alu_results <= HIGH_S;
-            state <= GET_A_S;
-          end
+          // pulse/flag the #UART_tx to send the ALU results
+          o_send_alu_results <= HIGH_S;
+          state <= GET_A_S;
         end
       endcase
     end
