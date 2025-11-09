@@ -1,6 +1,4 @@
-/* 
-* Top supermodule, which orchestrates the whole HW.
-*/
+/* Top supermodule, which orchestrates the whole HW. */
 module top_layer
   /* MODULE PARAMETERS */
   #(

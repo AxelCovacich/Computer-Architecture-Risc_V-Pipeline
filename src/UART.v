@@ -1,4 +1,4 @@
-/* UART */
+/* UART. */
 module UART
 	/* MODULE PARAMETERS */
   #(

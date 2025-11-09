@@ -1,0 +1,1 @@
+This folder ("ip") maps to "$PROJECT_NAME$/$PROJECT_NAME$.srcs/sources_1/ip".
