@@ -7,14 +7,14 @@
 module ALU_4_op
   /* MODULE PARAMETERS */
   #(
-    // number of bits of data to operate with by default
-    parameter NB_DATA = 32
+    // number of bits of word to operate with by default
+    parameter NB_WORD = 32
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire [NB_DATA-1:0] i_data_a, i_data_b,
+    input wire [NB_WORD-1:0] i_data_a, i_data_b,
     input wire [3:0] i_opcode,
-    output reg [NB_DATA-1:0] o_result,
+    output reg [NB_WORD-1:0] o_result,
     output reg o_zero, o_carry
   );
   
@@ -31,31 +31,31 @@ module ALU_4_op
 			AND:
         begin
           o_result = i_data_a & i_data_b;
-          o_zero = (o_result == {NB_DATA{1'b0}});
+          o_zero = (o_result == {NB_WORD{1'b0}});
           o_carry = 1'b0;
         end  
       OR:
         begin
           o_result = i_data_a | i_data_b;
-          o_zero = (o_result == {NB_DATA{1'b0}});
+          o_zero = (o_result == {NB_WORD{1'b0}});
           o_carry = 1'b0;
         end
       ADD:
         begin
           {o_carry, o_result} = i_data_a + i_data_b;
-          o_zero = (o_result == {NB_DATA{1'b0}});
+          o_zero = (o_result == {NB_WORD{1'b0}});
         end
       SUB:
         begin
           // A 1 in o_carry means that two's complement shall
           // be applied to the result
           {o_carry, o_result} = i_data_a - i_data_b;
-          o_zero = (o_result == {NB_DATA{1'b0}});
+          o_zero = (o_result == {NB_WORD{1'b0}});
         end
       default:
         begin
           // On unknown opcode, these are the default values
-          o_result = {NB_DATA{1'b0}};
+          o_result = {NB_WORD{1'b0}};
           o_zero = 1'b1;
           o_carry = 1'b0;
         end
