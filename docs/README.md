@@ -1,1 +1,0 @@
-- La "consigna" está outdated: es la del 2024. En este año 2025, hay que hacer lo mismo, pero en vez de MIPS, hay que construir RV32, ISA base.

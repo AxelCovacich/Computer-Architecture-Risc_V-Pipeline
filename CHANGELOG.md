@@ -1,10 +1,26 @@
 # Changelog  
 All notable changes to this project will be documented in this file.  
   
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),  
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),  
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
   
 ## [Unreleased]
+
+## [3.3.0-alpha.4] - 2025-11-24
+
+### Added
+
+- docs/consigna_2025.pdf as documentation. Some renaming took place for order.
+- IPCore module created: BMG_single_port_RAM.
+
+### Changed
+
+- docs/instructions_to_implement.xlsx tidied up. Tabs renamed. Information added to main tab. Filtering applied.
+- src/instruction_ROM.v is now src/instr_RAM.v. Not only its name was changed but its content. Now we instantiate a BMG_single_port_RAM instead of a BMG_single_port_ROM.
+
+### Removed
+
+- IPCore BMG_single_port_ROM. No ROM will be used as instruction memory, but a RAM.
 
 ## [3.3.0-alpha.3] - 2025-11-09
 

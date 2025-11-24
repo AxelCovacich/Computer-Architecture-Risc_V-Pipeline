@@ -1,17 +1,16 @@
 /*
-* Flash ROM which stores instructions, and supply an instruction given
-*  an address.
+* RAM which given an address, stores or supplies an instruction.
 * Each entry holds an instruction.
 * Each entry (word) has 32-bit width.
 * 64 words depth, and hence addressed with 6 bits.
-* Despite that the *BMG_single_port_ROM* instantiation requires a clock, it is
+* Despite that the *BMG_single_port_RAM* instantiation requires a clock, it is
 *  pure combinational.
 * NOTE: Do not use other than the default module parameters values to
 *  instantiate this module, unless you change the respective IPCore
 *  configuration to fit those values.
 * NOTE: When supplied input from the PC, use its [7:2] bits.
 */
-module instruction_ROM
+module instr_RAM
   /* MODULE PARAMETERS */
   #(
     // number of bits of word to operate with by default
@@ -21,15 +20,23 @@ module instruction_ROM
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire clk,
+    input wire clk, i_we,
     input wire [NB_ADDR-1:0] i_instr_addr,
+    input wire [NB_WORD-1:0] i_instr,
     output wire [NB_WORD-1:0] o_instr
   );
   
   /* BODY */
-	BMG_single_port_ROM rom (
+	BMG_single_port_RAM instr_ram (
+	  // for the IP internal accommodations only
     .clka(clk),
+    // write enable
+    .wea(i_we),
+    // address port
     .addra(i_instr_addr),
+    // input data port (for writing)
+    .dina(i_instr),
+    // output data port (instruction read is delivered here)
     .douta(o_instr)
   );
 endmodule

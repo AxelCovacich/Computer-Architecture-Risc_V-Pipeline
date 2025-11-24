@@ -1,2 +1,4 @@
 # IDEs related dirs
 ext/.idea/
+# temp files
+~$*
