@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.0-beta.1] - 2025-11-24
+
+### Added
+
+- docs/VERSION_map.txt: helper to map certain version (could be a commit) to parts of the book.
+- docs/AdC_TP3_git.{drawio|png}: helper to understand git branching.
+- utils/BMG_single_port_RAM_addr_map.coe: the instruction RAM shall be pre-loaded with this COE for testbenching purposes.
+
+### Changed
+
+- src/top_layer.v: mimics FIGURE 4.6 of the book.
+
 ## [3.3.0-alpha.4] - 2025-11-24
 
 ### Added

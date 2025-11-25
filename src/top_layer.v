@@ -1,4 +1,7 @@
-/* Top supermodule, which orchestrates the whole HW. */
+/* 
+* Top supermodule, which orchestrates the whole HW.
+* Currently implemented: FIGURE 4.6 (v3.3.0).
+*/
 module top_layer
   /* MODULE PARAMETERS */
   #(
@@ -11,20 +14,35 @@ module top_layer
     input wire clk,
     // active by HIGH sync reset for all modules
     input wire i_rst,
-    // related to ALU
-    input wire [NB_WORD-1:0] i_data_a, i_data_b,
-    input wire [3:0] i_opcode,
-    output wire [NB_WORD-1:0] o_result,
-    output wire o_zero, o_carry
+    // instruction fetched
+    output wire [NB_WORD-1:0] o_instr
   );
   
   /* BODY */
-  ALU_4_op alu (
-    .i_data_a(i_data_a),
-    .i_data_b(i_data_b),
-    .i_opcode(i_opcode),
-    .o_result(o_result),
-    .o_zero(o_zero),
-    .o_carry(o_carry)
+  /* internal wires */
+  wire [NB_WORD-1:0] w_pc_d, w_pc_q;
+  
+  /* modules instantiation & wiring */
+  PC pc (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_d(w_pc_d),
+    .o_q(w_pc_q)
+  );
+  
+  PC_adder pc_adder (
+    .i_pc(w_pc_q),
+    .o_pc_next(w_pc_d)
+  );
+  
+  instr_RAM instr_ram (
+    .clk(clk),
+    // WARNING: Hardwired for now
+    .i_we(1'b0),
+    // RAM addresses per word
+    .i_instr_addr(w_pc_q[7:2]),
+    // WARNING: Hardwired for now
+    .i_instr({NB_WORD{1'b0}}),
+    .o_instr(o_instr)
   );
 endmodule
