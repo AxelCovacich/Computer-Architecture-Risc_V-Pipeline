@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.0-beta.2] - 2025-11-27
+
+### Added
+
+- test/PC_tb: testbench for the PC module.
+- test/PC_adder_tb: testbench for the PC_adder.
+- test/top_layer_tb: testbench for the top module.
+
+
 ## [3.3.0-beta.1] - 2025-11-24
 
 ### Added
