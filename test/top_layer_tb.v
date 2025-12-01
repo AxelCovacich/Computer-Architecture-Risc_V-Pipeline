@@ -12,6 +12,8 @@ module top_layer_tb;
 
   // constants to use on TVG
   localparam ZERO_V = {NB_WORD{1'b0}};
+  localparam FOUR_V = 32'd4;
+  localparam FILLER_V = 32'h00000013;
   // variables to use on TVG
   integer assert_n = -1;
   integer instr_counter = 0;
@@ -58,6 +60,18 @@ module top_layer_tb;
       assert( instr_counter*4 );  
     end
 
+    @(negedge clk);
+    assert(ZERO_V); // #65 Out of range PC behavior. Should return to 0 and repeat the instructions from start( only bits 7:2 are used in instr_RAM addressing )
+
+    @(negedge clk);
+    i_rst = 1;
+    repeat(5)
+      @(negedge clk);
+    assert( ZERO_V ); // #66 Reset behavior again
+    i_rst = 0;
+    repeat(2)
+      @(negedge clk);
+    assert( FOUR_V ); // #67
 
     $display("Top layer module testbench finished.");
     $finish;

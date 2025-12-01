@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.0] - 2025-12-01
+
+### Changed
+
+- test/top_layer_tb: Completed and validated full testbench for module.
+- Version promoted from beta to stable.
+
+
 ## [3.3.0-beta.2] - 2025-11-27
 
 ### Added
