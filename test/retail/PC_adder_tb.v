@@ -43,38 +43,45 @@ module PC_adder_tb;
       if( exp_o_pc_next !== o_pc_next )
       begin  
         $display("FAIL #%d: non-expected values on outputs.", assert_n);
-        $display("  = %b (exp: %b)", o_pc_next, exp_o_pc_next);
+        $display("o_pc_next = %b (exp: %b)", o_pc_next, exp_o_pc_next);
       end
     end
   endtask
   
   /* TEST VECTOR GENERATOR */
   initial begin
-    $display("PC_adder testbench started. On failure, attend the one with lower #n first.");
+    $display("PC_adder testbench started. On failure, attend the one with ",
+      "lower #n first.");
     // initialization of inputs to default values
     #1 i_pc = ZERO_V;
     @(negedge clk);
-    assert( FOUR_V );// #0
+    // #0
+    assert( FOUR_V );
 
     #1 i_pc = FOUR_V;
     @(negedge clk);
-    assert( EIGHT_RESULT_V );// #1
+    // #1
+    assert( EIGHT_RESULT_V );
 
     #1 i_pc = ZERO_NEXT_V;
     @(negedge clk);
-    assert( ZERO_V );// #2
+    // #2
+    assert( ZERO_V );
 
     #1 i_pc = ONE_NEXT_V;
     @(negedge clk);
-    assert( ONE_RESULT_V );// #3
+    // #3
+    assert( ONE_RESULT_V );
 
     #1 i_pc = TWO_NEXT_V;
     @(negedge clk);
-    assert( TWO_RESULT_V );// #4
+    // #4
+    assert( TWO_RESULT_V );
 
     #1 i_pc = MAX_V;
     @(negedge clk);
-    assert( THREE_RESULT_V );// #5
+    // #5
+    assert( THREE_RESULT_V );
 
     $display("PC_adder testbench finished.");
     $finish;

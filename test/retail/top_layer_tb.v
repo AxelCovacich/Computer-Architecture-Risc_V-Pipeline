@@ -16,7 +16,7 @@ module top_layer_tb;
   localparam FILLER_V = 32'h00000013;
   // variables to use on TVG
   integer assert_n = -1;
-  integer instr_counter = 0;
+  integer instr_cnt = 0;
   // clock generation: 12 MHz (period ~83.33 ns)
   initial clk = 0;
   always #4166 clk = ~clk;
@@ -45,7 +45,8 @@ module top_layer_tb;
   
   /* TEST VECTOR GENERATOR */
   initial begin
-    $display("Top layer module testbench started. On failure, attend the one with lower #n first.");
+    $display("Top layer module testbench started. On failure, attend the one ",
+      "with lower #n first.");
     // initialization of inputs to default values
     #1 i_rst = 1;
     repeat(10)
@@ -53,25 +54,29 @@ module top_layer_tb;
     assert( ZERO_V );// #0 Reset behavior
 
     i_rst = 0;
-    for( instr_counter = 0; instr_counter < 64; instr_counter = instr_counter + 1 ) begin
-        // Expected instruction value according to the hardwired instr_RAM content
+    for(instr_cnt = 0; instr_cnt < 64; instr_cnt = instr_cnt + 1) begin
+      // expected instr value according to the hardwired instr_RAM content
       @(negedge clk);
-      $display("PC=%0d, o_instr=%h", instr_counter*4, o_instr);
-      assert( instr_counter*4 );  
+      $display("PC=%0d, o_instr=%h", instr_cnt*4, o_instr);
+      assert( instr_cnt*4 );  
     end
 
     @(negedge clk);
-    assert(ZERO_V); // #65 Out of range PC behavior. Should return to 0 and repeat the instructions from start( only bits 7:2 are used in instr_RAM addressing )
+    // #65 Out of range PC behavior. Should return to 0 and repeat the
+    // instructions from start (only bits 7:2 are used in instr_RAM addressing)
+    assert(ZERO_V); 
 
     @(negedge clk);
     i_rst = 1;
     repeat(5)
       @(negedge clk);
-    assert( ZERO_V ); // #66 Reset behavior again
+    // #66 Reset behavior again
+    assert( ZERO_V );
     i_rst = 0;
     repeat(2)
       @(negedge clk);
-    assert( FOUR_V ); // #67
+    // #67    
+    assert( FOUR_V );
 
     $display("Top layer module testbench finished.");
     $finish;

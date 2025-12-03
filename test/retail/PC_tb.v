@@ -10,10 +10,10 @@ module PC_tb;
   wire [NB_WORD-1:0] o_pc_q;
 
   // constants to use on TVG
-    localparam ZERO_V = {NB_WORD{1'b0}};
-    localparam ONE_V = 32'd1;
-    localparam MAX_V = {NB_WORD{1'b1}};
-    localparam MID_V = 32'h8000_0000;
+  localparam ZERO_V = {NB_WORD{1'b0}};
+  localparam ONE_V = 32'd1;
+  localparam MAX_V = {NB_WORD{1'b1}};
+  localparam MID_V = 32'h8000_0000;
   // variables to use on TVG
   integer assert_n = -1;
   
@@ -39,37 +39,41 @@ module PC_tb;
       if( exp_o_pc_q !== o_pc_q )
       begin
         $display("FAIL #%d: non-expected values on outputs.", assert_n);
-        $display("  = %b (exp: %b)", o_pc_q, exp_o_pc_q);
+        $display("o_pc_q = %b (exp: %b)", o_pc_q, exp_o_pc_q);
       end
     end
   endtask
   
   /* TEST VECTOR GENERATOR */
   initial begin
-    $display("PC testbench started. On failure, attend the one with lower #n first.");
+    $display("PC testbench started. On failure, attend the one with lower #n ",
+      "first.");
     // initialization of inputs to default values
     #1 i_rst = 1;
     i_pc_d = ONE_V;
     @(negedge clk);
-    assert(ZERO_V);// #0 Reset behavior
+    // #0 Reset behavior
+    assert(ZERO_V);
 
     i_rst = 0;
     @(negedge clk);
-    assert(ONE_V);// #1 Hold behavior
+    // #1 Hold behavior
+    assert(ONE_V);
 
     i_pc_d = MAX_V;
     @(negedge clk);
-    assert(MAX_V);// #2 Load behavior
+    // #2 Load behavior
+    assert(MAX_V);
 
     i_pc_d = ZERO_V;
     @(negedge clk);
-    assert(ZERO_V);// #3
+    // #3
+    assert(ZERO_V);
 
     i_pc_d = MID_V;
     @(negedge clk);
-    assert(MID_V);// #4
-
-
+    // #4
+    assert(MID_V);
 
     $display("PC testbench finished.");
     $finish;
