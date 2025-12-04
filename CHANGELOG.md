@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.1-alpha.1] - 2025-12-03
+-
+### Changed
+
+- Source files belonging to the current flow of development are now under "src/retail" dir.
+- Added comments and aesthetic changes to "register_file.v".
+- "test/retail/top_layer_tb.v" renamed to "test/retail/top_layer_3_3_tb.v" so to not overwrite new tb versions of the top layer. As a reminder, v3.3.0 maps to FIGURE 4.6 in the reference book.
+
+## [3.3.0-1] - 2025-12-03
+
+### Changed
+
+- Testbenches belonging to the current flow of development are now under "test/retail" dir.
+- Small aesthetic changes on last set of testbenches developed, to respect conventions.
+
 ## [3.3.0] - 2025-12-01
 
 ### Changed
