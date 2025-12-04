@@ -3,8 +3,8 @@
 * Each entry holds an instruction.
 * Each entry (word) has 32-bit width.
 * 64 words depth, and hence addressed with 6 bits.
-* Despite that the *BMG_single_port_RAM* instantiation requires a clock, it is
-*  pure combinational.
+* Despite that the *BMG_single_port_IRAM* instantiation requires a clock, it
+*  is pure combinational.
 * NOTE: Do not use other than the default module parameters values to
 *  instantiate this module, unless you change the respective IPCore
 *  configuration to fit those values.
@@ -27,7 +27,7 @@ module instr_RAM
   );
   
   /* BODY */
-	BMG_single_port_RAM instr_ram (
+	BMG_single_port_IRAM instr_ram (
 	  // for the IP internal accommodations only
     .clka(clk),
     // write enable

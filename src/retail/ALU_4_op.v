@@ -1,7 +1,9 @@
 /* 
-* Arithmetic-Logic Unit that performs 4 operations:
+* Arithmetic-Logic Unit that performs 4 elemental operations:
 *   ADD, SUB, AND, OR.
 * Operation codes are hardcoded, and are 4-bit long.
+* Instructions LW and SW indirectly uses ADD on the ALU.
+* Instruction BEQ indiretly uses SUB on the ALU.
 * Operates over N-bits, and provides Carry bit, and Zero bit outputs.
 */
 module ALU_4_op

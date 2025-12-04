@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.1-alpha.2] - 2025-12-04
+
+### Added
+
+- `data_RAM.v` module.
+- More comments on `ALU_4_op.v`. Reviewed.
+- New IPCore references on `ip/`.
+- Minor comments on `docs/instructions_to_implement.xlsx`.
+
+### Changed
+
+- `instr_RAM.v` instantiated module named changed from `BMG_single_port_RAM` to `BMG_single_port_IRAM`.
+
+### Fixed
+
+- Fixed typo on `register_file.v`.
+
+
 ## [3.3.1-alpha.1] - 2025-12-03
 
 ### Changed

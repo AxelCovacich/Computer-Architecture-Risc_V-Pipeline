@@ -28,7 +28,7 @@ module register_file
   // registers bank; width defined first, then the depth
   reg [NB_WORD-1:0] regs [(2**NB_ADDR)-1:0];
 
-  // combinational read; x0 hardcored
+  // combinational read; x0 hardcoded
   assign o_rdata1 = (i_raddr1 != 0) ? regs[i_raddr1] : 0;
   assign o_rdata2 = (i_raddr2 != 0) ? regs[i_raddr2] : 0;
 
