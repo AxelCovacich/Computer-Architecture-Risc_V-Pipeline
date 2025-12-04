@@ -7,12 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ## [3.3.1-alpha.1] - 2025-12-03
--
+
 ### Changed
 
 - Source files belonging to the current flow of development are now under "src/retail" dir.
 - Added comments and aesthetic changes to "register_file.v".
 - "test/retail/top_layer_tb.v" renamed to "test/retail/top_layer_3_3_tb.v" so to not overwrite new tb versions of the top layer. As a reminder, v3.3.0 maps to FIGURE 4.6 in the reference book.
+
 
 ## [3.3.0-1] - 2025-12-03
 
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Testbenches belonging to the current flow of development are now under "test/retail" dir.
 - Small aesthetic changes on last set of testbenches developed, to respect conventions.
+
 
 ## [3.3.0] - 2025-12-01
 
@@ -50,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - src/top_layer.v: mimics FIGURE 4.6 of the book.
 
+
 ## [3.3.0-alpha.4] - 2025-11-24
 
 ### Added
@@ -66,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - IPCore BMG_single_port_ROM. No ROM will be used as instruction memory, but a RAM.
 
+
 ## [3.3.0-alpha.3] - 2025-11-09
 
 ### Added
@@ -76,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - On several modules, renamed NB_DATA for NB_WORD to improve understanding.
+
 
 ## [3.3.0-alpha.2] - 2025-11-09
 
@@ -88,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Main README.md to reflect more asserted what the project is about.
+
 
 ## [3.3.0-alpha.1] - 2025-11-08
 
