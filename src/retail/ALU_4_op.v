@@ -21,7 +21,7 @@ module ALU_4_op
   );
   
   /* BODY */
-  /* OPCODES */
+  /* opcodes */
 	localparam AND = 4'b0000;
 	localparam OR = 4'b0001;
   localparam ADD = 4'b0010;

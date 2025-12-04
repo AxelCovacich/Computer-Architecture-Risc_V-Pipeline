@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.1-alpha.4] - 2025-12-05
+
+### Changed
+
+- `imm_gen.v` finished.
+- Documentation was improved.
+
+
 ## [3.3.1-alpha.3] - 2025-12-05
 
 ### Added
