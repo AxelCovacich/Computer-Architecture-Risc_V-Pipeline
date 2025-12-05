@@ -1,0 +1,65 @@
+/* 
+* This module generates the 4 control bits for the RV32I ALU.
+* Uses as input 2 control bits that come directly from the control module; and
+*  the bits [31:25] and [14:12] of the current instruction, which makes sense
+*  for R-Type instructions, as they are the funct7 and funct3
+*  fields respectively.
+* The name of the ports doesn't try to fit onto Verilog convention, but follow
+*  the names given for them on the reference book, this time.
+* NOTE: Currently this module is prepared to handle these instructions: ADD,
+*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
+*/
+module ALU_control
+  /* MODULE I/O PORT DECLARATION */
+  (
+    input wire [2:0] i_funct3,
+    input wire [6:0] i_funct7,
+    input wire [1:0] i_ALUOp,
+    output reg [3:0] o_ALU_operation
+  );
+  
+  /* BODY */
+  /* CONSTANTS */
+  // i_ALUOp possible values (aka instr being processed)
+  localparam LW_SW = 2'b00;
+  localparam BEQ = 2'b01;
+  localparam R_TYPE = 2'b10;
+  // i_funct3 field values for some R-Type instrs
+  localparam F3_AND = 3'b111;
+  localparam F3_OR = 3'b110;
+  localparam F3_ADD = 3'b000;
+  // o_ALU_operation possible values
+  localparam AND = 4'b0000;
+  localparam OR = 4'b0001;
+  localparam ADD = 4'b0010;
+  localparam SUB = 4'b0110;
+  
+  /* RTL */
+  // very likely to be refactored in the future
+  always @(*) begin
+    case(i_ALUOp)
+      LW_SW:
+        o_ALU_operation = ADD;
+      BEQ:
+        o_ALU_operation = SUB;
+      // R-Type instr being processed; check which one
+      default:
+        begin
+          if(i_funct7[5] == 1'b1)
+            o_ALU_operation = SUB;
+          else
+            begin
+              case(i_funct3)
+                F3_AND:
+                  o_ALU_operation = AND;
+                F3_OR:
+                  o_ALU_operation = OR;
+                // F3_ADD
+                default:
+                  o_ALU_operation = ADD;              
+              endcase
+            end  
+        end
+    endcase
+  end
+endmodule

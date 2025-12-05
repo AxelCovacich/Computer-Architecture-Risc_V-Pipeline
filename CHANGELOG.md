@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.1-alpha.5] - 2025-12-06
+
+### Added
+
+- `ALU_control.v` coded.
+
+### Changed
+
+- `imm_gen.v` simplified aesthetically.
+- For now the `top_layer.v` was moved out from the `src/retail` dir to just `src` as it's currently outdated.
+
+
 ## [3.3.1-alpha.4] - 2025-12-05
 
 ### Added

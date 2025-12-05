@@ -36,35 +36,23 @@ module imm_gen
 	always @(*) begin
     case(i_instr[6:0])
       I_TYPE_JUMP, I_TYPE_LOAD, I_TYPE_IMM:
-        begin
-          o_imm = {{20{i_instr[31]}}, i_instr[31:20]};
-        end
+        o_imm = {{20{i_instr[31]}}, i_instr[31:20]};
       S_TYPE:
-        begin
-          o_imm = {{20{i_instr[31]}}, i_instr[31:25], i_instr[11:7]};
-        end
+        o_imm = {{20{i_instr[31]}}, i_instr[31:25], i_instr[11:7]};
       // note LSB of next imm is hardcoded to 0 as required  
       B_TYPE:
-        begin
-          o_imm = {{19{i_instr[31]}}, i_instr[31], i_instr[7],
-            i_instr[30:25], i_instr[11:8], 1'b0};
-        end
+        o_imm = {{19{i_instr[31]}}, i_instr[31], i_instr[7],
+          i_instr[30:25], i_instr[11:8], 1'b0};
       // special case, no sign-extend needed, direct data, lj on the result      
       U_TYPE:
-        begin
-          o_imm = {i_instr[31:12], 12'b0};
-        end
+        o_imm = {i_instr[31:12], 12'b0};
       // note LSB of next imm is hardcoded to 0 as required      
       J_TYPE:
-        begin
-          o_imm = {{11{i_instr[31]}}, i_instr[31], i_instr[19:12],
-            i_instr[20], i_instr[30:21], 1'b0};
-        end
+        o_imm = {{11{i_instr[31]}}, i_instr[31], i_instr[19:12],
+          i_instr[20], i_instr[30:21], 1'b0};
       // R-type, or undefined opcode  generates a null output     
       default:  
-        begin
-          o_imm = {NB_WORD{1'b0}};
-        end
+        o_imm = {NB_WORD{1'b0}};
     endcase            
 	end
 endmodule
