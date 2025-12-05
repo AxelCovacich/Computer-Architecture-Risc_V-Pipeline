@@ -6,7 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
-## [3.3.1-alpha.5] - 2025-12-06
+## [3.3.1-alpha.5] - 2025-12-05
+
+### Added
+
+- `control.v` coded.
+
+### Changed
+
+- Modified some comments and constants name, so they make sense against the `control.v` code.
+- `docs/instructions_to_implement.xlsx` updated with more useful info.
+
+
+## [3.3.1-alpha.5] - 2025-12-05
 
 ### Added
 
@@ -18,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For now the `top_layer.v` was moved out from the `src/retail` dir to just `src` as it's currently outdated.
 
 
-## [3.3.1-alpha.4] - 2025-12-05
+## [3.3.1-alpha.4] - 2025-12-04
 
 ### Added
 
@@ -26,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comment on some modules, warning to not use other than the default parameter values to instantiate, unless RV32I has to be violated.
 
 
-## [3.3.1-alpha.4] - 2025-12-05
+## [3.3.1-alpha.4] - 2025-12-04
 
 ### Changed
 
@@ -34,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation was improved.
 
 
-## [3.3.1-alpha.3] - 2025-12-05
+## [3.3.1-alpha.3] - 2025-12-04
 
 ### Added
 

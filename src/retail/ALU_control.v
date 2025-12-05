@@ -20,10 +20,10 @@ module ALU_control
   
   /* BODY */
   /* CONSTANTS */
-  // i_ALUOp possible values (aka instr being processed)
-  localparam LW_SW = 2'b00;
-  localparam BEQ = 2'b01;
-  localparam R_TYPE = 2'b10;
+  // i_ALUOp possible values (aka kind of instr being processed)
+  localparam ALUOP_LW_SW = 2'b00;
+  localparam ALUOP_BEQ = 2'b01;
+  localparam ALUOP_R_TYPE = 2'b10;
   // i_funct3 field values for some R-Type instrs
   localparam F3_AND = 3'b111;
   localparam F3_OR = 3'b110;
@@ -35,12 +35,12 @@ module ALU_control
   localparam SUB = 4'b0110;
   
   /* RTL */
-  // very likely to be refactored in the future
+  // will be refactored on next versions
   always @(*) begin
     case(i_ALUOp)
-      LW_SW:
+      ALUOP_LW_SW:
         o_ALU_operation = ADD;
-      BEQ:
+      ALUOP_BEQ:
         o_ALU_operation = SUB;
       // R-Type instr being processed; check which one
       default:
