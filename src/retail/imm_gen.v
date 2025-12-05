@@ -7,6 +7,8 @@
 *  that the MSB of the collected immediate marks if the number is positive or
 *  negative, and part of the job of this module is to translate that to the
 *  outgoing 32-bit value.
+* NOTE: Do not use other than the default module parameter value to
+*  instantiate this module, unless you want to violate the RV32I standard.
 */
 module imm_gen
   /* MODULE PARAMETERS */

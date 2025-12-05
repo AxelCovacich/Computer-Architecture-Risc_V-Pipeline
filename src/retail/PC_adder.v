@@ -1,6 +1,8 @@
 /* 
 * Combinational adder, accessory to the PC, for it to reach the address of the
 *  next instruction.
+* NOTE: Do not use other than the default module parameter value to
+*  instantiate this module, unless you want to violate the RV32I standard.
 */
 module PC_adder
   /* MODULE PARAMETERS */

@@ -5,6 +5,8 @@
 * Instructions LW and SW indirectly uses ADD on the ALU.
 * Instruction BEQ indiretly uses SUB on the ALU.
 * Operates over N-bits, and provides Carry bit, and Zero bit outputs.
+* NOTE: Do not use other than the default module parameter value to
+*  instantiate this module, unless you want to violate the RV32I standard.
 */
 module ALU_4_op
   /* MODULE PARAMETERS */
