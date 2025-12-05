@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Modified some comments and constants name, so they make sense against the `control.v` code.
+- Modified some comments and constants name on `ALU_control.v`, so they make sense against the `control.v` code.
 - `docs/instructions_to_implement.xlsx` updated with more useful info.
 
 
