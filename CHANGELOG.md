@@ -6,7 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
-## [3.3.1-alpha.5] - 2025-12-05
+## [3.3.1-beta.1] - 2025-12-05
+
+### Added
+
+- `top_layer.v` added to `src/retail` and updated for current release candidate 3.3.1. Maps to FIGURE 4.21 on our reference book.
+
+
+## [3.3.1-alpha.7] - 2025-12-05
 
 ### Added
 
@@ -18,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/instructions_to_implement.xlsx` updated with more useful info.
 
 
-## [3.3.1-alpha.5] - 2025-12-05
+## [3.3.1-alpha.6] - 2025-12-05
 
 ### Added
 
@@ -30,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For now the `top_layer.v` was moved out from the `src/retail` dir to just `src` as it's currently outdated.
 
 
-## [3.3.1-alpha.4] - 2025-12-04
+## [3.3.1-alpha.5] - 2025-12-04
 
 ### Added
 
