@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.3.1-beta.3] - 2025-12-06
+
+### Added
+
+- A pair of files for testing purposes. One is an assembly version of it for reference `utils/RV32I_7_base_instrs_example.s`; the other is the translated version to machine code, a COE to be loaded in the IPCore belonging to the instr_ram `utils/RV32I_7_base_instrs_example.coe`.
+
+### Changed
+
+- `docs/instructions_to_implement.xlsx` updated with more useful info.
+
+
+## [3.3.1-beta.2] - 2025-12-06
+
+### Fixed
+
+- Quickfix on `top_layer.v` on the data_RAM instantiation.
+
+
 ## [3.3.1-beta.1] - 2025-12-05
 
 ### Added

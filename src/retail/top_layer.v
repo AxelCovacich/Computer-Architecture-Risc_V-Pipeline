@@ -58,7 +58,7 @@ module top_layer
     .clk(clk),
     // WARNING: Hardwired for now
     .i_we(1'b0),
-    // RAM addresses per word
+    // RAM addresses per word (64 entries)
     .i_instr_addr(w_pc_q[7:2]),
     // WARNING: Hardwired for now
     .i_instr({NB_WORD{1'b0}}),
@@ -123,8 +123,8 @@ module top_layer
   data_RAM data_ram (
     .clk(clk),
     .i_we(w_MemWrite),
-    // RAM addresses per word
-    .i_data_addr(w_ALU_res),
+    // RAM addresses per word (64 entries)
+    .i_data_addr(w_ALU_res[7:2]),
     .i_data(w_reg_rd2),
     .o_data(w_dm_rd)
   );
