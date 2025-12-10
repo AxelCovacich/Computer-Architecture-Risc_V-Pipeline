@@ -94,7 +94,7 @@ module top_layer
   
   ALU_control alu_control (
     .i_funct3(w_instr[14:12]),
-    .i_funct7(w_instr[31:25]),
+    .i_funct7_5(w_instr[30]),
     .i_ALUOp(w_ALUOp),
     .o_ALU_operation(w_ALU_operation)
   );

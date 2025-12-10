@@ -13,7 +13,8 @@ module ALU_control
   /* MODULE I/O PORT DECLARATION */
   (
     input wire [2:0] i_funct3,
-    input wire [6:0] i_funct7,
+    // bit of index 5, of the funct7 field of the current instruction
+    input wire i_funct7_5,
     input wire [1:0] i_ALUOp,
     output reg [3:0] o_ALU_operation
   );
@@ -33,6 +34,9 @@ module ALU_control
   localparam OR = 4'b0001;
   localparam ADD = 4'b0010;
   localparam SUB = 4'b0110;
+  // aux single bit flags
+  localparam LOW = 1'b0;
+  localparam HIGH = 1'b1;
   
   /* RTL */
   // will be refactored on next versions
@@ -45,7 +49,7 @@ module ALU_control
       // R-Type instr being processed; check which one
       default:
         begin
-          if(i_funct7[5] == 1'b1)
+          if(i_funct7_5 == HIGH)
             o_ALU_operation = SUB;
           else
             begin

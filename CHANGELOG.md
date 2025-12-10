@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.1] - 2025-12-10
+
+### Added
+
+- All 4 in-between stages registers for the pipelined system were coded.
+
+### Changed
+
+- Small aesthetyc changes, simplifications, and comments introduced on several source files.
+- Documentation updated. It's 32 instructions that we have to implement, not 33.
+
+
 ## [3.3.1-beta.3] - 2025-12-06
 
 ### Added

@@ -32,6 +32,7 @@ module register_file
   assign o_rdata1 = (i_raddr1 != 0) ? regs[i_raddr1] : 0;
   assign o_rdata2 = (i_raddr2 != 0) ? regs[i_raddr2] : 0;
 
+  /* RTL */
   // sequential write
   always @(posedge clk) begin
     // do not overwrite x0

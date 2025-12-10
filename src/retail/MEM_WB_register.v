@@ -1,0 +1,68 @@
+/* 
+* FF D based register, that shall be placed in between stages MEM and WB of the
+*  RV32I pipeline.
+* Persisted data:
+*   - Control related signals:
+*     - WB:
+*       - RegWrite [1]
+*       - MemtoReg [1]
+*   - Data memory read data
+*   - ALU related output values:
+*     - result [32]
+*   - rd instruction field [5]
+* NOTE: The parameters are accessory to the code, do not overwrite it
+*  on instantiation.
+* NOTE: Currently this module is prepared to handle these instructions: ADD,
+*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
+*/
+module MEM_WB_register
+  /* MODULE PARAMETERS */
+  #(
+    // number of bits of word to operate with by default
+    parameter NB_WORD = 32,
+    // number of bits of the rd instruction field
+    parameter NB_RD = 5
+  )
+  /* MODULE I/O PORT DECLARATION */
+  (
+    input wire clk, i_rst,
+    // Control related signals for WB
+    input wire i_RegWrite_d, i_MemtoReg_d,
+    output reg o_RegWrite_q, o_MemtoReg_q,
+    // Data memory read data
+    input wire [NB_WORD-1:0] i_dm_rd_d,
+    output reg [NB_WORD-1:0] o_dm_rd_q,
+    // ALU related output values
+    input wire [NB_WORD-1:0] i_ALU_res_d,
+    output reg [NB_WORD-1:0] o_ALU_res_q,
+    // rd instruction field
+    input wire [NB_RD-1:0] i_rd_d,
+    output reg [NB_RD-1:0] o_rd_q
+  );
+  
+  /* BODY */
+  /* CONSTANTS */
+  // aux single bit flags
+  localparam LOW = 1'b0;
+  localparam HIGH = 1'b1;
+  
+  /* RTL */
+  always @(posedge clk) begin
+    if(i_rst)
+      begin
+        o_RegWrite_q <= LOW;
+        o_MemtoReg_q <= LOW;
+        o_dm_rd_q <= {NB_WORD{1'b0}};
+        o_ALU_res_q <= {NB_WORD{1'b0}};
+        o_rd_q <= {NB_RD{1'b0}};
+      end  
+    else
+      begin
+        o_RegWrite_q <= i_RegWrite_d;
+        o_MemtoReg_q <= i_MemtoReg_d;
+        o_dm_rd_q <= i_dm_rd_d;
+        o_ALU_res_q <= i_ALU_res_d;        
+        o_rd_q <= i_rd_d;
+      end    
+  end
+endmodule
