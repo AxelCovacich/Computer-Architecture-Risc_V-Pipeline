@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.2] - 2025-12-11
+
+### Added
+
+- Forwarding unit coded.
+- Hazard detection unit coded.
+
+### Changed
+
+- "top_layer.v" was downgraded to the non-retail dir as it's outdated for this version, for now.
+
+
 ## [3.7.0-alpha.1] - 2025-12-10
 
 ### Added
