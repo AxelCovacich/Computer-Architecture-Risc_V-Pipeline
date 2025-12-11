@@ -19,6 +19,8 @@
 *   - Imm Gen [32]
 *   - funct3 instruction field [3]
 *   - bit index #5 of funct7 instruction field [1]
+*   - rs1 instruction field [5]
+*   - rs2 instruction field [5]
 *   - rd instruction field [5]
 * NOTE: The parameters are accessory to the code, do not overwrite it
 *  on instantiation.
@@ -34,8 +36,8 @@ module ID_EX_register
     parameter NB_ALUOP = 2,
     // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
-    // number of bits of the rd instruction field
-    parameter NB_RD = 5
+    // number of bits for the rs1, rs2, and rd instruction fields
+    parameter NB_FIELDS = 5
   )
   /* MODULE I/O PORT DECLARATION */
   (
@@ -69,9 +71,15 @@ module ID_EX_register
     // bit index #5 of funct7 instruction field
     input wire i_funct7_5_d,
     output reg o_funct7_5_q,
+    // rs1 instruction field
+    input wire [NB_FIELDS-1:0] i_rs1_d,
+    output reg [NB_FIELDS-1:0] o_rs1_q,
+    // rs2 instruction field
+    input wire [NB_FIELDS-1:0] i_rs2_d,
+    output reg [NB_FIELDS-1:0] o_rs2_q,
     // rd instruction field
-    input wire [NB_RD-1:0] i_rd_d,
-    output reg [NB_RD-1:0] o_rd_q
+    input wire [NB_FIELDS-1:0] i_rd_d,
+    output reg [NB_FIELDS-1:0] o_rd_q
   );
   
   /* BODY */
@@ -97,7 +105,9 @@ module ID_EX_register
         o_imm_q <= {NB_WORD{1'b0}};
         o_funct3_q <= {NB_FUNCT3{1'b0}};
         o_funct7_5_q <= LOW;
-        o_rd_q <= {NB_RD{1'b0}};
+        o_rs1_q <= {NB_FIELDS{1'b0}};
+        o_rs2_q <= {NB_FIELDS{1'b0}};
+        o_rd_q <= {NB_FIELDS{1'b0}};
       end  
     else
       begin
@@ -114,6 +124,8 @@ module ID_EX_register
         o_imm_q <= i_imm_d;
         o_funct3_q <= i_funct3_d;
         o_funct7_5_q <= i_funct7_5_d;
+        o_rs1_q <= i_rs1_d;
+        o_rs2_q <= i_rs2_d;
         o_rd_q <= i_rd_d;
       end    
   end
