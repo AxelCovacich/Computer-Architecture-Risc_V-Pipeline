@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.3] - 2025-12-12
+
+### Fixed
+
+- `instr_RAM.v` and `data_RAM.v` now work on the clk falling edge, instead of raising edge.
+
+
 ## [3.7.0-alpha.3] - 2025-12-11
 
 ### Added

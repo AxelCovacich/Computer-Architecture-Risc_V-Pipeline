@@ -3,8 +3,7 @@
 * Each entry holds a word of data.
 * Each entry (word) has 32-bit width.
 * 64 words depth, and hence addressed with 6 bits.
-* Despite that the *BMG_single_port_DRAM* instantiation requires a clock, it
-*  is pure combinational.
+* Reads and writes at the clock falling edge (negedge).
 * NOTE: Do not use other than the default module parameters values to
 *  instantiate this module, unless you change the respective IPCore
 *  configuration to fit those values.
@@ -27,9 +26,16 @@ module data_RAM
   );
   
   /* BODY */
+  /* internal wires */
+  wire clk_n;
+  
+  /* wiring */
+  assign clk_n = ~clk;
+  
+  /* block instantiation */
 	BMG_single_port_DRAM data_ram (
 	  // for the IP internal accommodations only
-    .clka(clk),
+    .clka(clk_n),
     // write enable
     .wea(i_we),
     // address port
