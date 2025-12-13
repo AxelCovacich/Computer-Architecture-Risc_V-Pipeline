@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.6] - 2025-12-13
+
+### Changed
+
+- `forwarding.v` was updated in order to fit to "Reducing the Delay of Branches" (4.9 on reference book). This is ready for testbenching.
+
+
 ## [3.7.0-alpha.5] - 2025-12-13
 
 ### Added
