@@ -23,11 +23,17 @@ module ALU_4_op
   );
   
   /* BODY */
-  /* opcodes */
+  /* CONSTANTS */
+  // opcodes
 	localparam AND = 4'b0000;
 	localparam OR = 4'b0001;
   localparam ADD = 4'b0010;
   localparam SUB = 4'b0110;
+  // aux single bit flags
+  localparam LOW = 1'b0;
+  localparam HIGH = 1'b1;
+  // others
+  localparam NULL_WORD = {NB_WORD{1'b0}};
   
   /* RTL */
   always @(*) begin
@@ -35,33 +41,33 @@ module ALU_4_op
 			AND:
         begin
           o_result = i_data_a & i_data_b;
-          o_zero = (o_result == {NB_WORD{1'b0}});
-          o_carry = 1'b0;
+          o_zero = (o_result == NULL_WORD);
+          o_carry = LOW;
         end  
       OR:
         begin
           o_result = i_data_a | i_data_b;
-          o_zero = (o_result == {NB_WORD{1'b0}});
-          o_carry = 1'b0;
+          o_zero = (o_result == NULL_WORD);
+          o_carry = LOW;
         end
       ADD:
         begin
           {o_carry, o_result} = i_data_a + i_data_b;
-          o_zero = (o_result == {NB_WORD{1'b0}});
+          o_zero = (o_result == NULL_WORD);
         end
       SUB:
         begin
           // A 1 in o_carry means that two's complement shall
           // be applied to the result
           {o_carry, o_result} = i_data_a - i_data_b;
-          o_zero = (o_result == {NB_WORD{1'b0}});
+          o_zero = (o_result == NULL_WORD);
         end
       default:
         begin
           // On unknown opcode, these are the default values
-          o_result = {NB_WORD{1'b0}};
-          o_zero = 1'b1;
-          o_carry = 1'b0;
+          o_result = NULL_WORD;
+          o_zero = HIGH;
+          o_carry = LOW;
         end
     endcase
   end

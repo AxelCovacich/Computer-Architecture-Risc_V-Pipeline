@@ -45,6 +45,8 @@ module MEM_WB_register
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
+  // others
+  localparam NULL_WORD = {NB_WORD{1'b0}};
   
   /* RTL */
   always @(posedge clk) begin
@@ -52,8 +54,8 @@ module MEM_WB_register
       begin
         o_RegWrite_q <= LOW;
         o_MemtoReg_q <= LOW;
-        o_dm_rd_q <= {NB_WORD{1'b0}};
-        o_ALU_res_q <= {NB_WORD{1'b0}};
+        o_dm_rd_q <= NULL_WORD;
+        o_ALU_res_q <= NULL_WORD;
         o_rd_q <= {NB_RD{1'b0}};
       end  
     else

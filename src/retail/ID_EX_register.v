@@ -87,6 +87,11 @@ module ID_EX_register
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
+  // others
+  localparam NULL_ALUOP = {NB_ALUOP{1'b0}};
+  localparam NULL_FUNCT3 = {NB_FUNCT3{1'b0}};
+  localparam NULL_FIELD = {NB_FIELDS{1'b0}}; 
+  localparam NULL_WORD = {NB_WORD{1'b0}};
   
   /* RTL */
   always @(posedge clk) begin
@@ -98,16 +103,16 @@ module ID_EX_register
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;
         o_ALUSrc_q <= LOW;
-        o_ALUOp_q <= {NB_ALUOP{1'b0}};
-        o_pc_q <= {NB_WORD{1'b0}};
-        o_read_data_1_q <= {NB_WORD{1'b0}};
-        o_read_data_2_q <= {NB_WORD{1'b0}};
-        o_imm_q <= {NB_WORD{1'b0}};
-        o_funct3_q <= {NB_FUNCT3{1'b0}};
+        o_ALUOp_q <= NULL_ALUOP;
+        o_pc_q <= NULL_WORD;
+        o_read_data_1_q <= NULL_WORD;
+        o_read_data_2_q <= NULL_WORD;
+        o_imm_q <= NULL_WORD;
+        o_funct3_q <= NULL_FUNCT3;
         o_funct7_5_q <= LOW;
-        o_rs1_q <= {NB_FIELDS{1'b0}};
-        o_rs2_q <= {NB_FIELDS{1'b0}};
-        o_rd_q <= {NB_FIELDS{1'b0}};
+        o_rs1_q <= NULL_FIELD;
+        o_rs2_q <= NULL_FIELD;
+        o_rd_q <= NULL_FIELD;
       end  
     else
       begin

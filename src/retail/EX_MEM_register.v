@@ -60,6 +60,8 @@ module EX_MEM_register
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
+  // others
+  localparam NULL_WORD = {NB_WORD{1'b0}};
   
   /* RTL */
   always @(posedge clk) begin
@@ -70,11 +72,11 @@ module EX_MEM_register
         o_Branch_q <= LOW;
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;        
-        o_adder_b_q <= {NB_WORD{1'b0}};
+        o_adder_b_q <= NULL_WORD;
         o_zero_q <= LOW;
         o_carry_q <= LOW;
-        o_ALU_res_q <= {NB_WORD{1'b0}};
-        o_read_data_2_q <= {NB_WORD{1'b0}};
+        o_ALU_res_q <= NULL_WORD;
+        o_read_data_2_q <= NULL_WORD;
         o_rd_q <= {NB_RD{1'b0}};
       end  
     else

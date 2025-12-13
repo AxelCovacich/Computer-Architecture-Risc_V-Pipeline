@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.7] - 2025-12-13
+
+### Changed
+
+- Removed magic numbers from RTL code on several files.
+- `hazard_detection.v` and `IF_ID_register.v` refactored to fit to "Reducing the Delay of Branches" (4.9 on reference book). These are ready for testbenching.
+
+
 ## [3.7.0-alpha.6] - 2025-12-13
 
 ### Changed

@@ -30,7 +30,9 @@ module imm_gen
   localparam S_TYPE = 7'b0100011;
   localparam B_TYPE = 7'b1100011;
   localparam U_TYPE = 7'b0110111;
-  localparam J_TYPE = 7'b1101111;    
+  localparam J_TYPE = 7'b1101111;
+  // others
+  localparam NULL_WORD = {NB_WORD{1'b0}};
   
   /* RTL */
 	always @(*) begin
@@ -52,7 +54,7 @@ module imm_gen
           i_instr[20], i_instr[30:21], 1'b0};
       // R-type, or undefined opcode generates a null output     
       default:  
-        o_imm = {NB_WORD{1'b0}};
+        o_imm = NULL_WORD;
     endcase            
 	end
 endmodule

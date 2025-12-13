@@ -17,10 +17,13 @@ module PC
   );
   
   /* BODY */
+  /* CONSTANTS */
+  localparam NULL_WORD = {NB_WORD{1'b0}};
+  
   /* RTL */
   always @(posedge clk) begin
     if(i_rst)
-      o_q <= {NB_WORD{1'b0}};
+      o_q <= NULL_WORD;
     else if(i_PCWrite)
       o_q <= i_d;  
   end

@@ -19,22 +19,38 @@ module IF_ID_register
   (
     // i_IF_ID_Write is a control signal, and acts as an enable
     input wire clk, i_rst, i_IF_ID_Write,
+    // flushing control signal
+    input wire i_IF_Flush,
     // PC
     input wire [NB_WORD-1:0] i_pc_d,
     output reg [NB_WORD-1:0] o_pc_q,
-    // Instruction
+    // instruction
     input wire [NB_WORD-1:0] i_instr_d,
     output reg [NB_WORD-1:0] o_instr_q
   );
   
+  /* CONSTANTS */
+  // NOP instruction machine code
+  localparam NOP = 32'h00000013;
+  // others
+  localparam NULL_WORD = {NB_WORD{1'b0}};
+  
   /* BODY */
   /* RTL */
   always @(posedge clk) begin
+    // sync reset
     if(i_rst)
       begin
-        o_pc_q <= {NB_WORD{1'b0}};
-        o_instr_q <= {NB_WORD{1'b0}}; 
-      end  
+        o_pc_q <= NULL_WORD;
+        o_instr_q <= NULL_WORD; 
+      end
+    // flush command, PC updated to ease debugging
+    else if(i_IF_Flush)
+      begin
+        o_pc_q <= i_pc_d;
+        o_instr_q <= NOP;
+      end
+    // next conditional acts as an enable
     else if(i_IF_ID_Write)
       begin
         o_pc_q <= i_pc_d;
