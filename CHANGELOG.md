@@ -6,7 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
-## [3.7.0-alpha.3] - 2025-12-12
+## [3.7.0-alpha.5] - 2025-12-13
+
+### Added
+
+- Enable functionality (control signals) on `PC.v` and `IF_ID_register.v`, as for them to work with the `hazard_detection.v`.
+
+### Removed
+
+- Syntax sugar on files `ALU_control.v` and `forwarding.v`.
+
+### Fixed
+
+- Typo in comments in `imm_gen.v`
+
+
+## [3.7.0-alpha.4] - 2025-12-12
 
 ### Fixed
 

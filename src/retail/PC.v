@@ -10,7 +10,8 @@ module PC
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire clk, i_rst,
+    // i_PCWrite is a control signal, and acts as an enable
+    input wire clk, i_rst, i_PCWrite,
     input wire [NB_WORD-1:0] i_d,
     output reg [NB_WORD-1:0] o_q
   );
@@ -20,7 +21,7 @@ module PC
   always @(posedge clk) begin
     if(i_rst)
       o_q <= {NB_WORD{1'b0}};
-    else
+    else if(i_PCWrite)
       o_q <= i_d;  
   end
 endmodule

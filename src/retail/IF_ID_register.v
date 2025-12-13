@@ -17,7 +17,8 @@ module IF_ID_register
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire clk, i_rst,
+    // i_IF_ID_Write is a control signal, and acts as an enable
+    input wire clk, i_rst, i_IF_ID_Write,
     // PC
     input wire [NB_WORD-1:0] i_pc_d,
     output reg [NB_WORD-1:0] o_pc_q,
@@ -34,7 +35,7 @@ module IF_ID_register
         o_pc_q <= {NB_WORD{1'b0}};
         o_instr_q <= {NB_WORD{1'b0}}; 
       end  
-    else
+    else if(i_IF_ID_Write)
       begin
         o_pc_q <= i_pc_d;
         o_instr_q <= i_instr_d;

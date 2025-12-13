@@ -34,9 +34,6 @@ module ALU_control
   localparam OR = 4'b0001;
   localparam ADD = 4'b0010;
   localparam SUB = 4'b0110;
-  // aux single bit flags
-  localparam LOW = 1'b0;
-  localparam HIGH = 1'b1;
   
   /* RTL */
   // will be refactored on next versions
@@ -49,7 +46,7 @@ module ALU_control
       // R-Type instr being processed; check which one
       default:
         begin
-          if(i_funct7_5 == HIGH)
+          if(i_funct7_5)
             o_ALU_operation = SUB;
           else
             begin
