@@ -7,13 +7,11 @@
 *       - RegWrite [1]
 *       - MemtoReg [1]
 *     - MEM:
-*       - Branch [1]
 *       - MemRead [1]
 *       - MemWrite [1]
 *     - EX:
 *       - ALUSrc [1]
 *       - ALUOp [2]
-*   - PC [32]
 *   - Read data 1 [32]
 *   - Read data 2 [32]
 *   - Imm Gen [32]
@@ -22,7 +20,7 @@
 *   - rs1 instruction field [5]
 *   - rs2 instruction field [5]
 *   - rd instruction field [5]
-* NOTE: The parameters are accessory to the code, do not overwrite it
+* NOTE: The parameters are accessory to the code, do not overwrite them
 *  on instantiation.
 * NOTE: Currently this module is prepared to handle these instructions: ADD,
 *  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
@@ -46,16 +44,13 @@ module ID_EX_register
     input wire i_RegWrite_d, i_MemtoReg_d,
     output reg o_RegWrite_q, o_MemtoReg_q,
     // Control related signals for MEM
-    input wire i_Branch_d, i_MemRead_d, i_MemWrite_d,
-    output reg o_Branch_q, o_MemRead_q, o_MemWrite_q,   
+    input wire i_MemRead_d, i_MemWrite_d,
+    output reg o_MemRead_q, o_MemWrite_q,   
     // Control related signals for EX
     input wire i_ALUSrc_d,
     output reg o_ALUSrc_q,
     input wire [NB_ALUOP-1:0] i_ALUOp_d,
     output reg [NB_ALUOP-1:0] o_ALUOp_q,  
-    // PC
-    input wire [NB_WORD-1:0] i_pc_d,
-    output reg [NB_WORD-1:0] o_pc_q,
     // Read data 1
     input wire [NB_WORD-1:0] i_read_data_1_d,
     output reg [NB_WORD-1:0] o_read_data_1_q,
@@ -99,12 +94,10 @@ module ID_EX_register
       begin
         o_RegWrite_q <= LOW;
         o_MemtoReg_q <= LOW;
-        o_Branch_q <= LOW;
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;
         o_ALUSrc_q <= LOW;
         o_ALUOp_q <= NULL_ALUOP;
-        o_pc_q <= NULL_WORD;
         o_read_data_1_q <= NULL_WORD;
         o_read_data_2_q <= NULL_WORD;
         o_imm_q <= NULL_WORD;
@@ -118,12 +111,10 @@ module ID_EX_register
       begin
         o_RegWrite_q <= i_RegWrite_d;
         o_MemtoReg_q <= i_MemtoReg_d;
-        o_Branch_q <= i_Branch_d;
         o_MemRead_q <= i_MemRead_d;
         o_MemWrite_q <= i_MemWrite_d;
         o_ALUSrc_q <= i_ALUSrc_d;
         o_ALUOp_q <= i_ALUOp_d;
-        o_pc_q <= i_pc_d;
         o_read_data_1_q <= i_read_data_1_d;
         o_read_data_2_q <= i_read_data_2_d;
         o_imm_q <= i_imm_d;

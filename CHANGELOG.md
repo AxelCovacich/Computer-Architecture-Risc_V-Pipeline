@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-alpha.8] - 2025-12-14
+
+### Changed
+
+- `ID_EX_register.v` and `EX_MEM_register.v` were simplified, as every signal related to the branching matter aren't needed anymore because of it being moved to the ID stage (instead of happening on EX).
+- For the same last reason, the ALU (`ALU_4_op.v`) doesn't need anymore to produce a zero, as it was only used for the branching matter. This and the carry were cleaned from the ALU, simplifying it.
+- A simplification happened to on `ALU_control.v` as it doesn't have to handle the branching matter anymore.
+- Previous mentioned change chained a change on `control.v`. The ALUOp output signal was simplified, because it doesn't have to encode a branch instruction there anymore, as it's not taken into account anymore by the `ALU_control.v`.
+
+
 ## [3.7.0-alpha.7] - 2025-12-13
 
 ### Changed
