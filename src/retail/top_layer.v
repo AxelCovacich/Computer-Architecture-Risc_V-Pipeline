@@ -1,0 +1,358 @@
+/* 
+* Top supermodule, which orchestrates the whole HW.
+* Currently implemented: v3.7.
+* Not all the names of the ports try to fit onto Verilog convention, but follow
+*  the names given for them on the reference book, for ease.
+*   - Data hazard with x5: `LW x5, 0(x2); BEQ x5, x4, label`. Two stalls.
+* NOTE: The parameter are accessory to the code, do not overwrite them
+*  on possible instantiation.
+* NOTE: Currently this module is prepared to handle these instructions: ADD,
+*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
+*/
+module top_layer
+  /* MODULE PARAMETERS */
+  #(
+    // number of bits of word to operate with by default
+    parameter NB_WORD = 32,
+    // number of bits of the persisted control signals, bundled
+    parameter NB_PERSISTED_CTRL_SIGNALS = 6,
+    // number of bits for the rs1, rs2, and rd instruction fields
+    parameter NB_FIELDS = 5,
+    // number of bits for the funct3 instruction field
+    parameter NB_FUNCT3 = 3,
+    // number of bits for the ALU operation code
+    parameter NB_ALU_OPCODE = 4,
+    // number of bits for the forwarding control signals on muxes
+    parameter NB_FW = 2
+  )
+  /* MODULE I/O PORT DECLARATION */
+  (
+    // master clock signal for all modules
+    input wire clk,
+    // active by HIGH sync reset for all modules
+    input wire i_rst
+  );
+  
+  /* BODY */
+  /* CONSTANTS */
+  // fw related muxes control possible values (works for stages ID and EX)
+  localparam FW_NULL = 2'b00;
+  localparam FW_EX_MEM = 2'b10;
+  localparam FW_MEM_WB = 2'b01;
+  // others
+  localparam NULL_CTRL = {NB_PERSISTED_CTRL_SIGNALS{1'b0}};
+  
+  /* internal wires */
+  // pc related
+  wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
+  // instr_ram related
+  wire [NB_WORD-1:0] w_instr;
+  // ID related
+  wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id;
+  // hazard_detection related
+  wire w_PCWrite, w_if_id_write, w_id_ex_bubble;
+  // control related
+  wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite,
+    w_ALUOp, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
+    w_RegWrite_id, w_ALUOp_id;
+  wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
+  // registers related
+  wire [NB_WORD-1:0] w_reg_wd, w_rdata_1, w_rdata_2;
+  // branching related
+  wire w_take_branch;
+  reg [NB_WORD-1:0] r_mux2_o, r_mux3_o;
+  // imm_gen related
+  wire [NB_WORD-1:0] w_imm;
+  // EX related
+  wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_ALUOp_id_ex, w_MemWrite_id_ex,
+    w_ALUSrc_id_ex, w_RegWrite_id_ex, w_funct7_5_id_ex;
+  wire [NB_WORD-1:0] w_rdata_1_id_ex, w_rdata_2_id_ex, w_imm_id_ex;
+  wire [NB_FUNCT3-1:0] w_funct3_id_ex;
+  wire [NB_FIELDS-1:0] w_rs1_id_ex, w_rs2_id_ex, w_rd_id_ex;
+  // alu related
+  wire [NB_ALU_OPCODE-1:0] w_ALU_operation;
+  reg [NB_WORD-1:0] r_ALU_operand_1, r_wd_dm;
+  wire [NB_WORD-1:0] w_ALU_operand_2, w_ARes;
+  // forwarding related
+  wire [NB_FW-1:0] w_fw_0, w_fw_1, w_fw_2, w_fw_3;
+  // MEM related
+  wire w_MemRead_ex_mem, w_MemtoReg_ex_mem, w_MemWrite_ex_mem,
+    w_RegWrite_ex_mem;
+  wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
+  wire [NB_FIELDS-1:0] w_rd_ex_mem;
+  // data_ram related
+  wire [NB_WORD-1:0] w_dm_rd;
+  // WB related
+  wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb;
+  wire [NB_FIELDS-1:0] w_rd_mem_wb;
+  wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb;
+  
+  /* modules instantiation & wiring; L-to-R and U-to-B looking at the fig. */
+  // mux 0
+  assign w_pc_d = w_take_branch ? w_adder_b_o : w_adder_4_o;
+  
+  PC pc (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_PCWrite(w_PCWrite),
+    .i_d(w_pc_d),
+    .o_q(w_pc_q)
+  );
+  
+  PC_adder adder_4 (
+    .i_pc(w_pc_q),
+    .o_pc_next(w_adder_4_o)
+  );
+  
+  instr_RAM instr_ram (
+    .clk(clk),
+    // WARNING: Hardwired for now
+    .i_we(1'b0),
+    // RAM addresses per word (64 entries)
+    .i_instr_addr(w_pc_q[7:2]),
+    // WARNING: Hardwired for now
+    .i_instr({NB_WORD{1'b0}}),
+    .o_instr(w_instr)
+  );
+  
+  IF_ID_register if_id_register (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_IF_ID_Write(w_if_id_write),
+    .i_IF_Flush(w_take_branch),
+    .i_pc_d(w_pc_q),
+    .o_pc_q(w_pc_if_id),
+    .i_instr_d(w_instr),
+    .o_instr_q(w_instr_if_id)
+  );
+  
+  hazard_detection hazard_detection (
+    .i_rs1_if_id(w_instr_if_id[19:15]),
+    .i_rs2_if_id(w_instr_if_id[24:20]),
+    .i_rd_id_ex(w_rd_id_ex),
+    .o_pc_write(w_PCWrite),
+    .o_if_id_write(w_if_id_write),
+    .o_id_ex_bubble(w_id_ex_bubble),
+    .i_MemRead_id_ex(w_MemRead_id_ex),
+    .i_rd_ex_mem(w_rd_ex_mem),
+    .i_Branch_id(w_Branch),
+    .i_RegWrite_id_ex(w_RegWrite_id_ex),
+    .i_MemRead_ex_mem(w_MemRead_ex_mem)
+  );
+  
+  control control (
+    .i_opcode(w_instr_if_id[6:0]),
+    .o_ALUSrc(w_ALUSrc),
+    .o_MemtoReg(w_MemtoReg),
+    .o_RegWrite(w_RegWrite),
+    .o_MemRead(w_MemRead),
+    .o_MemWrite(w_MemWrite),
+    .o_Branch(w_Branch),
+    .o_ALUOp(w_ALUOp)
+  );
+  
+  // mux 1; pack
+  assign w_mux1_i = {w_MemRead, w_MemtoReg, w_ALUOp, w_MemWrite, w_ALUSrc,
+    w_RegWrite};
+  // apply mux logic
+  assign w_mux1_o = w_id_ex_bubble ? NULL_CTRL : w_mux1_i;
+  // unpack for id_ex_register
+  assign {w_MemRead_id, w_MemtoReg_id, w_ALUOp_id, w_MemWrite_id, w_ALUSrc_id,
+    w_RegWrite_id} = w_mux1_o;
+  
+  register_file registers (
+    .clk(clk),
+    .i_we(w_RegWrite_mem_wb),
+    .i_waddr(w_rd_mem_wb),
+    .i_raddr1(w_instr_if_id[19:15]),
+    .i_raddr2(w_instr_if_id[24:20]),
+    .i_wdata(w_reg_wd),
+    .o_rdata1(w_rdata_1),
+    .o_rdata2(w_rdata_2)
+  );
+  
+  // mux 2
+  always @(*) begin
+    case(w_fw_0)
+      FW_NULL:
+        r_mux2_o = w_rdata_1;
+      FW_MEM_WB:
+        r_mux2_o = w_reg_wd;
+      FW_EX_MEM:
+        r_mux2_o = w_ARes_ex_mem;
+      // currently, shall never reach next state
+      default:
+        r_mux2_o = w_rdata_1;
+    endcase
+  end
+  
+  // mux 3
+  always @(*) begin
+    case(w_fw_1)
+      FW_NULL:
+        r_mux3_o = w_rdata_2;
+      FW_MEM_WB:
+        r_mux3_o = w_reg_wd;
+      FW_EX_MEM:
+        r_mux3_o = w_ARes_ex_mem;
+      // currently, shall never reach next state
+      default:
+        r_mux3_o = w_rdata_2;
+    endcase
+  end
+  
+  // branching logic
+  assign w_take_branch = w_Branch && (!(|(r_mux2_o ^ r_mux3_o)));
+  
+  adder adder_b (
+    .i_operand1(w_pc_if_id),
+    .i_operand2(w_imm),
+    .o_sum(w_adder_b_o)
+  );
+  
+  imm_gen imm_gen (
+    .i_instr(w_instr_if_id),
+    .o_imm(w_imm)
+  );
+  
+  ID_EX_register id_ex_register (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_RegWrite_d(w_RegWrite_id),
+    .i_MemtoReg_d(w_MemtoReg_id),
+    .o_RegWrite_q(w_RegWrite_id_ex),
+    .o_MemtoReg_q(w_MemtoReg_id_ex),
+    .i_MemRead_d(w_MemRead_id),
+    .i_MemWrite_d(w_MemWrite_id),
+    .o_MemRead_q(w_MemRead_id_ex),
+    .o_MemWrite_q(w_MemWrite_id_ex),
+    .i_ALUSrc_d(w_ALUSrc_id),
+    .o_ALUSrc_q(w_ALUSrc_id_ex),
+    .i_ALUOp_d(w_ALUOp_id),
+    .o_ALUOp_q(w_ALUOp_id_ex),
+    .i_read_data_1_d(w_rdata_1),
+    .o_read_data_1_q(w_rdata_1_id_ex),
+    .i_read_data_2_d(w_rdata_2),
+    .o_read_data_2_q(w_rdata_2_id_ex),
+    .i_imm_d(w_imm),
+    .o_imm_q(w_imm_id_ex),
+    .i_funct3_d(w_instr_if_id[14:12]),
+    .o_funct3_q(w_funct3_id_ex),
+    .i_funct7_5_d(w_instr_if_id[30]),
+    .o_funct7_5_q(w_funct7_5_id_ex),
+    .i_rs1_d(w_instr_if_id[19:15]),
+    .o_rs1_q(w_rs1_id_ex),
+    .i_rs2_d(w_instr_if_id[24:20]),
+    .o_rs2_q(w_rs2_id_ex),
+    .i_rd_d(w_instr_if_id[11:7]),
+    .o_rd_q(w_rd_id_ex)
+  );
+  
+  // mux 4
+  always @(*) begin
+    case(w_fw_3)
+      FW_NULL:
+        r_ALU_operand_1 = w_rdata_1_id_ex;
+      FW_MEM_WB:
+        r_ALU_operand_1 = w_reg_wd;
+      FW_EX_MEM:
+        r_ALU_operand_1 = w_ARes_ex_mem;
+      // currently, shall never reach next state
+      default:
+        r_ALU_operand_1 = w_rdata_1_id_ex;
+    endcase
+  end
+  
+  // mux 5
+  always @(*) begin
+    case(w_fw_2)
+      FW_NULL:
+        r_wd_dm = w_rdata_2_id_ex;
+      FW_MEM_WB:
+        r_wd_dm = w_reg_wd;
+      FW_EX_MEM:
+        r_wd_dm = w_ARes_ex_mem;
+      // currently, shall never reach next state
+      default:
+        r_wd_dm = w_rdata_2_id_ex;
+    endcase
+  end
+  
+  // mux 6
+  assign w_ALU_operand_2 = w_ALUSrc_id_ex ? w_imm_id_ex : r_wd_dm;
+  
+  ALU_4_op alu (
+    .i_data_a(r_ALU_operand_1),
+    .i_data_b(w_ALU_operand_2),
+    .i_opcode(w_ALU_operation),
+    .o_result(w_ARes)
+  );
+  
+  forwarding forwarding (
+    .i_rd_ex_mem(w_rd_ex_mem),
+    .i_rd_mem_wb(w_rd_mem_wb),
+    .i_RegWrite_ex_mem(w_RegWrite_ex_mem),
+    .i_RegWrite_mem_wb(w_RegWrite_mem_wb),
+    .i_rs1_if_id(w_instr_if_id[19:15]),
+    .i_rs2_if_id(w_instr_if_id[24:20]),
+    .o_fw_0(w_fw_0),
+    .o_fw_1(w_fw_1),
+    .i_rs1_id_ex(w_rs1_id_ex),
+    .i_rs2_id_ex(w_rs2_id_ex),
+    .o_fw_2(w_fw_2),
+    .o_fw_3(w_fw_3)
+  );
+  
+  ALU_control alu_control (
+    .i_funct3(w_funct3_id_ex),
+    .i_funct7_5(w_funct7_5_id_ex),
+    .i_ALUOp(w_ALUOp_id_ex),
+    .o_ALU_operation(w_ALU_operation)
+  );
+  
+  EX_MEM_register ex_mem_register (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_RegWrite_d(w_RegWrite_id_ex),
+    .i_MemtoReg_d(w_MemtoReg_id_ex),
+    .o_RegWrite_q(w_RegWrite_ex_mem),
+    .o_MemtoReg_q(w_MemtoReg_ex_mem),
+    .i_MemRead_d(w_MemRead_id_ex),
+    .i_MemWrite_d(w_MemWrite_id_ex),
+    .o_MemRead_q(w_MemRead_ex_mem),
+    .o_MemWrite_q(w_MemWrite_ex_mem),
+    .i_ALU_res_d(w_ARes),
+    .o_ALU_res_q(w_ARes_ex_mem),
+    .i_read_data_2_d(r_wd_dm),
+    .o_read_data_2_q(w_wd_dm_ex_mem),
+    .i_rd_d(w_rd_id_ex),
+    .o_rd_q(w_rd_ex_mem)
+  );
+  
+  data_RAM data_ram (
+    .clk(clk),
+    .i_we(w_MemWrite_ex_mem),
+    // RAM addresses per word (64 entries)
+    .i_data_addr(w_ARes_ex_mem[7:2]),
+    .i_data(w_wd_dm_ex_mem),
+    .o_data(w_dm_rd)
+  );
+  
+  MEM_WB_register mem_wb_register (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_RegWrite_d(w_RegWrite_ex_mem),
+    .i_MemtoReg_d(w_MemtoReg_ex_mem),
+    .o_RegWrite_q(w_RegWrite_mem_wb),
+    .o_MemtoReg_q(w_MemtoReg_mem_wb),
+    .i_dm_rd_d(w_dm_rd),
+    .o_dm_rd_q(w_dm_rd_mem_wb),
+    .i_ALU_res_d(w_ARes_ex_mem),
+    .o_ALU_res_q(w_ARes_mem_wb),
+    .i_rd_d(w_rd_ex_mem),
+    .o_rd_q(w_rd_mem_wb)
+  );
+  
+  // mux 7
+  assign w_reg_wd = w_MemtoReg_mem_wb ? w_dm_rd_mem_wb : w_ARes_mem_wb;
+endmodule

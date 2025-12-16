@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [3.7.0-beta.1] - 2025-12-16
+
+### Changed
+
+- Passed `top_layer.v` from `src` to `src/retail` as it was fully refactorized for the current TP_3_7 branch release candidate (beta for now) version.
+- Small aesthetic change on `control.v`.
+
+
 ## [3.7.0-alpha.8] - 2025-12-14
 
 ### Changed

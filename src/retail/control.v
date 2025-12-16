@@ -12,7 +12,8 @@ module control
   /* MODULE I/O PORT DECLARATION */
   (
     input wire [6:0] i_opcode,
-    output reg o_ALUSrc, o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Branch, o_ALUOp
+    output reg o_ALUSrc, o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Branch,
+      o_ALUOp
   );
   
   /* BODY */
