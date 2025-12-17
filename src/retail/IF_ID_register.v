@@ -17,8 +17,11 @@ module IF_ID_register
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    // i_IF_ID_Write is a control signal, and acts as an enable
-    input wire clk, i_rst, i_IF_ID_Write,
+    input wire clk, i_rst,
+    // system global write enable
+    input wire i_we,
+    // ctrl signal managed by hazard_detection; acts as a write enable
+    input wire i_IF_ID_Write,
     // flushing control signal
     input wire i_IF_Flush,
     // PC
@@ -44,17 +47,20 @@ module IF_ID_register
         o_pc_q <= NULL_WORD;
         o_instr_q <= NULL_WORD; 
       end
-    // flush command, PC updated to ease debugging
-    else if(i_IF_Flush)
-      begin
-        o_pc_q <= i_pc_d;
-        o_instr_q <= NOP;
-      end
-    // next conditional acts as an enable
-    else if(i_IF_ID_Write)
-      begin
-        o_pc_q <= i_pc_d;
-        o_instr_q <= i_instr_d;
-      end    
+    // high priority write enable
+    else if(i_we) begin
+      // flush command, PC updated to ease debugging
+      if(i_IF_Flush)
+        begin
+          o_pc_q <= i_pc_d;
+          o_instr_q <= NOP;
+        end
+      // lower priority write enable
+      else if(i_IF_ID_Write)
+        begin
+          o_pc_q <= i_pc_d;
+          o_instr_q <= i_instr_d;
+        end 
+    end
   end
 endmodule

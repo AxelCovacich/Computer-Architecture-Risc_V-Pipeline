@@ -26,6 +26,8 @@ module MEM_WB_register
   /* MODULE I/O PORT DECLARATION */
   (
     input wire clk, i_rst,
+    // system global write enable
+    input wire i_we,
     // Control related signals for WB
     input wire i_RegWrite_d, i_MemtoReg_d,
     output reg o_RegWrite_q, o_MemtoReg_q,
@@ -58,7 +60,8 @@ module MEM_WB_register
         o_ALU_res_q <= NULL_WORD;
         o_rd_q <= {NB_RD{1'b0}};
       end  
-    else
+    // act, only if the write is enabled
+    else if(i_we)
       begin
         o_RegWrite_q <= i_RegWrite_d;
         o_MemtoReg_q <= i_MemtoReg_d;

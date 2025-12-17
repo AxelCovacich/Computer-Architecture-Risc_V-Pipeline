@@ -40,6 +40,8 @@ module ID_EX_register
   /* MODULE I/O PORT DECLARATION */
   (
     input wire clk, i_rst,
+    // system global write enable
+    input wire i_we,
     // Control related signals for WB
     input wire i_RegWrite_d, i_MemtoReg_d,
     output reg o_RegWrite_q, o_MemtoReg_q,
@@ -106,8 +108,9 @@ module ID_EX_register
         o_rs1_q <= NULL_FIELD;
         o_rs2_q <= NULL_FIELD;
         o_rd_q <= NULL_FIELD;
-      end  
-    else
+      end
+    // act, only if the write is enabled
+    else if(i_we)
       begin
         o_RegWrite_q <= i_RegWrite_d;
         o_MemtoReg_q <= i_MemtoReg_d;

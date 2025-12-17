@@ -1,3 +1,8 @@
+/*
+* TODO:
+*   - w_we undriven to the global FSM.
+*/
+
 /* 
 * Top supermodule, which orchestrates the whole HW.
 * Currently implemented: v3.7.
@@ -43,6 +48,8 @@ module top_layer
   localparam NULL_CTRL = {NB_PERSISTED_CTRL_SIGNALS{1'b0}};
   
   /* internal wires */
+  // system as a whole related
+  wire w_we;
   // pc related
   wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
   // instr_ram related
@@ -81,6 +88,7 @@ module top_layer
   wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
   wire [NB_FIELDS-1:0] w_rd_ex_mem;
   // data_ram related
+  wire w_we_dr;
   wire [NB_WORD-1:0] w_dm_rd;
   // WB related
   wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb;
@@ -94,6 +102,7 @@ module top_layer
   PC pc (
     .clk(clk),
     .i_rst(i_rst),
+    .i_we(w_we),
     .i_PCWrite(w_PCWrite),
     .i_d(w_pc_d),
     .o_q(w_pc_q)
@@ -118,6 +127,7 @@ module top_layer
   IF_ID_register if_id_register (
     .clk(clk),
     .i_rst(i_rst),
+    .i_we(w_we),
     .i_IF_ID_Write(w_if_id_write),
     .i_IF_Flush(w_take_branch),
     .i_pc_d(w_pc_q),
@@ -202,7 +212,7 @@ module top_layer
   end
   
   // branching logic
-  assign w_take_branch = w_Branch && (!(|(r_mux2_o ^ r_mux3_o)));
+  assign w_take_branch = w_Branch & (~(|(r_mux2_o ^ r_mux3_o)));
   
   adder adder_b (
     .i_operand1(w_pc_if_id),
@@ -218,6 +228,7 @@ module top_layer
   ID_EX_register id_ex_register (
     .clk(clk),
     .i_rst(i_rst),
+    .i_we(w_we),
     .i_RegWrite_d(w_RegWrite_id),
     .i_MemtoReg_d(w_MemtoReg_id),
     .o_RegWrite_q(w_RegWrite_id_ex),
@@ -313,6 +324,7 @@ module top_layer
   EX_MEM_register ex_mem_register (
     .clk(clk),
     .i_rst(i_rst),
+    .i_we(w_we),
     .i_RegWrite_d(w_RegWrite_id_ex),
     .i_MemtoReg_d(w_MemtoReg_id_ex),
     .o_RegWrite_q(w_RegWrite_ex_mem),
@@ -329,9 +341,12 @@ module top_layer
     .o_rd_q(w_rd_ex_mem)
   );
   
+  // write enable logic on data_ram
+  assign w_we_dr = w_we & w_MemWrite_ex_mem;
+  
   data_RAM data_ram (
     .clk(clk),
-    .i_we(w_MemWrite_ex_mem),
+    .i_we(w_we_dr),
     // RAM addresses per word (64 entries)
     .i_data_addr(w_ARes_ex_mem[7:2]),
     .i_data(w_wd_dm_ex_mem),
@@ -341,6 +356,7 @@ module top_layer
   MEM_WB_register mem_wb_register (
     .clk(clk),
     .i_rst(i_rst),
+    .i_we(w_we),
     .i_RegWrite_d(w_RegWrite_ex_mem),
     .i_MemtoReg_d(w_MemtoReg_ex_mem),
     .o_RegWrite_q(w_RegWrite_mem_wb),

@@ -10,8 +10,11 @@ module PC
   )
   /* MODULE I/O PORT DECLARATION */
   (
-    // i_PCWrite is a control signal, and acts as an enable
-    input wire clk, i_rst, i_PCWrite,
+    input wire clk, i_rst,
+    // system global write enable
+    input wire i_we,
+    // ctrl signal managed by hazard_detection, acts as a write enable
+    input wire i_PCWrite,
     input wire [NB_WORD-1:0] i_d,
     output reg [NB_WORD-1:0] o_q
   );
@@ -24,7 +27,11 @@ module PC
   always @(posedge clk) begin
     if(i_rst)
       o_q <= NULL_WORD;
-    else if(i_PCWrite)
-      o_q <= i_d;  
+    // high priority write enable
+    else if(i_we) begin
+      // lower priority write enable
+      if(i_PCWrite)
+        o_q <= i_d;
+    end
   end
 endmodule
