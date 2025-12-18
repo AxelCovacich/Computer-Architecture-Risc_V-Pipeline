@@ -33,7 +33,7 @@ module instr_RAM
   assign clk_n = ~clk; 
   
   /* block instantiation */
-	BMG_single_port_IRAM instr_ram (
+	BMG_SP_IRAM instr_ram (
     .clka(clk_n),
     // write enable
     .wea(i_we),

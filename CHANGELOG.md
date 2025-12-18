@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.3] - 2025-12-18
+
+### Added
+
+- New functionality in `top_layer.v`: support for instructions re-writing on the instr_ram. This meant to add a mux, and a few wires.
+
+### Changed
+
+- Renamed the instruction and data memory IPCore blocks so they follow a pattern.
+
+
 ## [3.10.0-alpha.2] - 2025-12-18
 
 ### Changed

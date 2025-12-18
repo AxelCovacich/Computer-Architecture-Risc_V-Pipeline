@@ -41,7 +41,7 @@ module data_RAM
   assign clk_n = ~clk;
   
   /* block instantiation */
-	BMG_TDP_SRAM data_ram (
+	BMG_TDP_DRAM data_ram (
 	  /* port A: pipeline usage */
     .clka(clk_n),
     // write enable

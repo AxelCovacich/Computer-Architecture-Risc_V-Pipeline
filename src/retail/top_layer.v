@@ -3,6 +3,10 @@
 *   - w_we undriven to the global FSM.
 *   - w_dm_debug_rd undriven to the global FSM.
 *   - w_dm_debug_addr undriven to the global FSM.
+*   - w_wd_im undriven to the global FSM.
+*   - w_im_addr_cnt undriven to the global FSM.
+*   - w_instr_load undriven to the global FSM.
+*   - w_we_im undriven to the global FSM.
 */
 
 /* 
@@ -57,7 +61,9 @@ module top_layer
   // pc related
   wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
   // instr_ram related
-  wire [NB_WORD-1:0] w_instr;
+  wire w_we_im, w_instr_load;
+  wire [NB_RAM_ADDR-1:0] w_im_addr_cnt, w_im_addr;
+  wire [NB_WORD-1:0] w_wd_im, w_instr;
   // ID related
   wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id;
   // hazard_detection related
@@ -118,14 +124,17 @@ module top_layer
     .o_pc_next(w_adder_4_o)
   );
   
+  // mux 8
+  assign w_im_addr = w_instr_load ? w_im_addr_cnt : w_pc_q[7:2];
+  
   instr_RAM instr_ram (
     .clk(clk),
     // WARNING: Hardwired for now
-    .i_we(1'b0),
+    .i_we(w_we_im),
     // RAM addresses per word (64 entries)
-    .i_instr_addr(w_pc_q[7:2]),
+    .i_instr_addr(w_im_addr),
     // WARNING: Hardwired for now
-    .i_instr({NB_WORD{1'b0}}),
+    .i_instr(w_wd_im),
     .o_instr(w_instr)
   );
   
