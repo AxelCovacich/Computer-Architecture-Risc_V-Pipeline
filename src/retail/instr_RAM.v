@@ -34,7 +34,6 @@ module instr_RAM
   
   /* block instantiation */
 	BMG_single_port_IRAM instr_ram (
-	  // for the IP internal accommodations only
     .clka(clk_n),
     // write enable
     .wea(i_we),

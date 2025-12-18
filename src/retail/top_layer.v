@@ -1,6 +1,8 @@
 /*
 * TODO:
 *   - w_we undriven to the global FSM.
+*   - w_dm_debug_rd undriven to the global FSM.
+*   - w_dm_debug_addr undriven to the global FSM.
 */
 
 /* 
@@ -21,14 +23,16 @@ module top_layer
     parameter NB_WORD = 32,
     // number of bits of the persisted control signals, bundled
     parameter NB_PERSISTED_CTRL_SIGNALS = 6,
-    // number of bits for the rs1, rs2, and rd instruction fields
+    // number of bits of the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5,
-    // number of bits for the funct3 instruction field
+    // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
-    // number of bits for the ALU operation code
+    // number of bits of the ALU operation code
     parameter NB_ALU_OPCODE = 4,
-    // number of bits for the forwarding control signals on muxes
-    parameter NB_FW = 2
+    // number of bits of the forwarding control signals on muxes
+    parameter NB_FW = 2,
+    // number of bits of the address inputs on RAM 
+    parameter NB_RAM_ADDR = 6
   )
   /* MODULE I/O PORT DECLARATION */
   (
@@ -88,8 +92,9 @@ module top_layer
   wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
   wire [NB_FIELDS-1:0] w_rd_ex_mem;
   // data_ram related
-  wire w_we_dr;
-  wire [NB_WORD-1:0] w_dm_rd;
+  wire w_we_dm;
+  wire [NB_WORD-1:0] w_dm_rd, w_dm_debug_rd;
+  wire [NB_RAM_ADDR-1:0] w_dm_debug_addr;
   // WB related
   wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb;
   wire [NB_FIELDS-1:0] w_rd_mem_wb;
@@ -342,15 +347,17 @@ module top_layer
   );
   
   // write enable logic on data_ram
-  assign w_we_dr = w_we & w_MemWrite_ex_mem;
+  assign w_we_dm = w_we & w_MemWrite_ex_mem;
   
   data_RAM data_ram (
     .clk(clk),
-    .i_we(w_we_dr),
+    .i_we(w_we_dm),
     // RAM addresses per word (64 entries)
-    .i_data_addr(w_ARes_ex_mem[7:2]),
-    .i_data(w_wd_dm_ex_mem),
-    .o_data(w_dm_rd)
+    .i_data_addr_a(w_ARes_ex_mem[7:2]),
+    .i_data_addr_b(w_dm_debug_addr),
+    .i_data_a(w_wd_dm_ex_mem),
+    .o_data_a(w_dm_rd),
+    .o_data_b(w_dm_debug_rd)
   );
   
   MEM_WB_register mem_wb_register (

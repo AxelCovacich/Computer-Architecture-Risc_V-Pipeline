@@ -6,11 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.2] - 2025-12-18
+
+### Changed
+
+- `data_RAM.v` is now a True Dual Port RAM, instead of a Single Port RAM. This is needed to introduce debugging features.
+- `top_layer.v` was modified accordingly, to support these changes on `data_RAM.v`.
+
+
 ## [3.10.0-alpha.1] - 2025-12-17
 
 ### Added
 
-- `PC.v`, `IF_ID_register.v`, `ID_EX_register.v`, `EX_MEM_register.v`, `data_RAM.v` and `MEM_WB_register.v` received support for a high level write enable. This is needed for commanding high level control and debugging features. `top_layer.v` was modified accordingly, to support these changes on individual modules.
+- `PC.v`, `IF_ID_register.v`, `ID_EX_register.v`, `EX_MEM_register.v`, `data_RAM.v` and `MEM_WB_register.v` received support for a high level write enable. This is needed for commanding high level control and debugging features. - `top_layer.v` was modified accordingly, to support these changes on individual modules.
 
 
 ## [3.7.0-beta.2] - 2025-12-16
