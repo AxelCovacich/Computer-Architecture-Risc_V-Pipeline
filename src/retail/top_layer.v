@@ -7,6 +7,7 @@
 *   - w_im_addr_cnt undriven to the global FSM.
 *   - w_instr_load undriven to the global FSM.
 *   - w_we_im undriven to the global FSM.
+*   - w_rdata_d undriven to the global FSM.
 */
 
 /* 
@@ -27,6 +28,8 @@ module top_layer
     parameter NB_WORD = 32,
     // number of bits of the persisted control signals, bundled
     parameter NB_PERSISTED_CTRL_SIGNALS = 6,
+    // number of bits of the address inputs on registers
+    parameter NB_REG_ADDR = 5,
     // number of bits of the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5,
     // number of bits of the funct3 instruction field
@@ -74,7 +77,9 @@ module top_layer
     w_RegWrite_id, w_ALUOp_id;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
   // registers related
-  wire [NB_WORD-1:0] w_reg_wd, w_rdata_1, w_rdata_2;
+  wire [NB_REG_ADDR-1:0] w_raddrd;
+  wire [NB_WORD-1:0] w_reg_wd, w_rdata_1, w_rdata_2, w_rdata_d;
+  wire w_we_r;
   // branching related
   wire w_take_branch;
   reg [NB_WORD-1:0] r_mux2_o, r_mux3_o;
@@ -184,15 +189,20 @@ module top_layer
   assign {w_MemRead_id, w_MemtoReg_id, w_ALUOp_id, w_MemWrite_id, w_ALUSrc_id,
     w_RegWrite_id} = w_mux1_o;
   
+  // write enable logic on registers
+  assign w_we_r = w_we & w_RegWrite_mem_wb;
+  
   register_file registers (
     .clk(clk),
-    .i_we(w_RegWrite_mem_wb),
+    .i_we(w_we_r),
     .i_waddr(w_rd_mem_wb),
     .i_raddr1(w_instr_if_id[19:15]),
     .i_raddr2(w_instr_if_id[24:20]),
     .i_wdata(w_reg_wd),
     .o_rdata1(w_rdata_1),
-    .o_rdata2(w_rdata_2)
+    .o_rdata2(w_rdata_2),
+    .i_raddrd(w_raddrd),
+    .o_rdatad(w_rdata_d)
   );
   
   // mux 2

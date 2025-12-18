@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.4] - 2025-12-18
+
+### Added
+
+- Support for debugging on `register_file.v`.
+- The top layer was upgraded in order to support purpose, and changes on `register_file.v`.
+
+
 ## [3.10.0-alpha.3] - 2025-12-18
 
 ### Added
