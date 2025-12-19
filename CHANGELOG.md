@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On `top_layer.v`, listed all the wiring needed to "tap" and survey debugging data. Represented on our main graph too.
+
+
 ## [3.10.0-alpha.4] - 2025-12-18
 
 ### Added
