@@ -1,13 +1,20 @@
 /*
-* TODO:
+* TODO (wiring):
 *   - w_we undriven to the global FSM.
-*   - w_dm_debug_rd undriven to the global FSM.
+*   - w_dm_debug_rd [DEBUG_DATA] undriven to the global FSM.
 *   - w_dm_debug_addr undriven to the global FSM.
 *   - w_wd_im undriven to the global FSM.
 *   - w_im_addr_cnt undriven to the global FSM.
 *   - w_instr_load undriven to the global FSM.
 *   - w_we_im undriven to the global FSM.
-*   - w_rdata_d undriven to the global FSM.
+*   - w_rdata_d [DEBUG_DATA] undriven to the global FSM.
+*   - [DEBUG_DATA] belonging to:
+*     - pc.
+*     - if_id_register.
+*     - id_ex_register.
+*     - ex_mem_register.
+*     - mem_wb_register.
+*   - w_halt_left undriven to the global FSM.
 */
 
 /* 
@@ -68,12 +75,14 @@ module top_layer
   wire [NB_RAM_ADDR-1:0] w_im_addr_cnt, w_im_addr;
   wire [NB_WORD-1:0] w_wd_im, w_instr;
   // ID related
-  wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id;
+  wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id, w_Flush;
   // hazard_detection related
   wire w_PCWrite, w_if_id_write, w_id_ex_bubble;
+  // halt related
+  wire w_if_id_flush_halt, w_halt_left;
   // control related
   wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite,
-    w_ALUOp, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
+    w_ALUOp, w_Halt, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
     w_RegWrite_id, w_ALUOp_id;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
   // registers related
@@ -143,12 +152,15 @@ module top_layer
     .o_instr(w_instr)
   );
   
+  // flushing (NOP introduction) logic
+  assign w_Flush = w_if_id_flush_halt | w_take_branch;
+  
   IF_ID_register if_id_register (
     .clk(clk),
     .i_rst(i_rst),
     .i_we(w_we),
     .i_IF_ID_Write(w_if_id_write),
-    .i_IF_Flush(w_take_branch),
+    .i_IF_Flush(w_Flush),
     .i_pc_d(w_pc_q),
     .o_pc_q(w_pc_if_id),
     .i_instr_d(w_instr),
@@ -169,6 +181,14 @@ module top_layer
     .i_MemRead_ex_mem(w_MemRead_ex_mem)
   );
   
+  halt halt (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_Halt(w_Halt),
+    .o_if_id_flush_halt(w_if_id_flush_halt),
+    .o_halt_left(w_halt_left)
+  );
+  
   control control (
     .i_opcode(w_instr_if_id[6:0]),
     .o_ALUSrc(w_ALUSrc),
@@ -177,7 +197,8 @@ module top_layer
     .o_MemRead(w_MemRead),
     .o_MemWrite(w_MemWrite),
     .o_Branch(w_Branch),
-    .o_ALUOp(w_ALUOp)
+    .o_ALUOp(w_ALUOp),
+    .o_Halt(w_Halt)
   );
   
   // mux 1; pack
@@ -285,7 +306,7 @@ module top_layer
   
   // mux 4
   always @(*) begin
-    case(w_fw_3)
+    case(w_fw_2)
       FW_NULL:
         r_ALU_operand_1 = w_rdata_1_id_ex;
       FW_MEM_WB:
@@ -300,7 +321,7 @@ module top_layer
   
   // mux 5
   always @(*) begin
-    case(w_fw_2)
+    case(w_fw_3)
       FW_NULL:
         r_wd_dm = w_rdata_2_id_ex;
       FW_MEM_WB:

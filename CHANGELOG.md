@@ -6,9 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.5] - 2025-12-20
+
 ### Added
 
+- `halt.v` module introduced. Deals with the HALT instruction.
+- On `control.v` added support for the HALT and NOP instructions.
 - On `top_layer.v`, listed all the wiring needed to "tap" and survey debugging data. Represented on our main graph too.
+- On `top_layer.v`, introduced and re-wired everything around the new `halt` module.
+
+### Changed
+
+- On `IF_ID_register.v` the NOP constant value, from the standard one, to "custom-1" reserverd opcode, for ease.
+
+### Fixed
+
+- The writing on `register_file.v` must be done in the falling clk edge (negedge), otherwise introduces a data hazard case.
 
 
 ## [3.10.0-alpha.4] - 2025-12-18

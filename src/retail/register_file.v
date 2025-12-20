@@ -44,9 +44,9 @@ module register_file
 
   /* RTL */
   // sequential write
-  always @(posedge clk) begin
+  always @(negedge clk) begin
     // do not overwrite x0
-    if (i_we && (i_waddr != X0_ADDR))
+    if(i_we && (i_waddr != X0_ADDR))
       regs[i_waddr] <= i_wdata;
   end
 endmodule

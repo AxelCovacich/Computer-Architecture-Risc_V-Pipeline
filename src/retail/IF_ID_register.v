@@ -34,7 +34,7 @@ module IF_ID_register
   
   /* CONSTANTS */
   // NOP instruction machine code
-  localparam NOP = 32'h00000013;
+  localparam NOP = 32'h0000002b;
   // others
   localparam NULL_WORD = {NB_WORD{1'b0}};
   
