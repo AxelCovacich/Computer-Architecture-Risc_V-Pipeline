@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.6] - 2025-12-20
+
+### Added
+
+- On `top_layer.v` support for reset of the `pc`, after a rewrite to the `instr_ram`.
+
+
 ## [3.10.0-alpha.5] - 2025-12-20
 
 ### Added

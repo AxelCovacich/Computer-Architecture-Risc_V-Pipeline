@@ -15,6 +15,7 @@
 *     - ex_mem_register.
 *     - mem_wb_register.
 *   - w_halt_left undriven to the global FSM.
+*   - w_pc_rst_rw_im undriven to the global FSM.
 */
 
 /* 
@@ -70,6 +71,7 @@ module top_layer
   wire w_we;
   // pc related
   wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
+  wire w_pc_rst_rw_im, w_pc_rst;
   // instr_ram related
   wire w_we_im, w_instr_load;
   wire [NB_RAM_ADDR-1:0] w_im_addr_cnt, w_im_addr;
@@ -124,9 +126,12 @@ module top_layer
   // mux 0
   assign w_pc_d = w_take_branch ? w_adder_b_o : w_adder_4_o;
   
+  // pc reset logic
+  assign w_pc_rst = w_pc_rst_rw_im | i_rst;
+  
   PC pc (
     .clk(clk),
-    .i_rst(i_rst),
+    .i_rst(w_pc_rst),
     .i_we(w_we),
     .i_PCWrite(w_PCWrite),
     .i_d(w_pc_d),
