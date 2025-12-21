@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.7] - 2025-12-21
+
+### Added
+
+- To `docs/instructions_to_implement.xlsx` debugging data to send through `uart_tx`. 428 bytes of longitude takes the burst.
+- To `docs/instructions_to_implement.xlsx` entries for NOP and HALT new implemented instructions.
+
+### Fixed
+
+- Bug on `id_ex_register`: `ALUOp` control signal was still being treated as having 2 bits long, when now it's monobit.
+
+
 ## [3.10.0-alpha.6] - 2025-12-20
 
 ### Added
