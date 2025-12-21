@@ -2,7 +2,7 @@
 module UART
 	/* MODULE PARAMETERS */
   #(
-    // number of bits (must be a power of 2), bulk of data to hold-per-rx/transmit-per-tx by default
+    // n° of bits (must be a power of 2), data bulk to hold-on-rx/tx-per-tx
     parameter NB_DATA = 8
   )
   /* MODULE I/O PORT DECLARATION */
@@ -20,6 +20,7 @@ module UART
   );
   
   /* BODY */
+  /* modules instantiation */
   UART_rx urx (
     .clk(clk),
     .i_rst(i_rst),

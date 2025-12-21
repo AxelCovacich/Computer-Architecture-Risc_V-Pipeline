@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.8] - 2025-12-21
+
+### Changed
+
+- Moved all the UART related modules from `src` to `src/retail` as they are now part of 3.10. Its code was also reviewed and slightly modified with aesthetic matters to make sense with the rest of the code.
+
+
 ## [3.10.0-alpha.7] - 2025-12-21
 
 ### Added
