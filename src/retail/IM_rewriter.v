@@ -50,7 +50,8 @@ module IM_rewriter
   localparam LET_GO_BYTE_S = 3'b001;
   localparam CONSUME_BYTE_S = 3'b010;
   localparam WRITE_WORD_S = 3'b011;
-  localparam DONE_S = 3'b100;
+  localparam WAIT_RX_IDLE_S = 3'b100;
+  localparam DONE_S = 3'b101;
   // stop receiving instructions instruction (its opcode) & aux constants
   localparam HALT = 7'b0001011;
   localparam HALT_LSB = 0;
@@ -143,14 +144,19 @@ module IM_rewriter
           o_we_im <= HIGH;
           // move forward condition
           if(o_wd_im[HALT_MSB:HALT_LSB] == HALT) begin
-            state <= DONE_S;
+            state <= WAIT_RX_IDLE_S;
           end else begin
             state <= LET_GO_BYTE_S;
           end
         end
-        DONE_S: begin
+        // wait, so it doesn't get confused by an inc cmd on the global_fsm
+        WAIT_RX_IDLE_S: begin
           o_we_im <= LOW;
-          o_rst_rw_im <= HIGH; 
+          if(!i_rx_data_rdy)
+            state <= DONE_S;
+        end
+        DONE_S: begin
+          o_rst_rw_im <= HIGH;
           o_instr_load <= LOW;
           o_im_addr_cnt <= IM_ADDR_CNT_RST_V;
           o_rw_im_done <= HIGH;  

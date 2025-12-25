@@ -1,33 +1,13 @@
-/*
-* TODO (wiring):
-*   - w_we undriven to the global FSM.
-*   - w_dm_debug_rd [DEBUG_DATA] undriven to the global FSM.
-*   - w_dm_debug_addr undriven to the global FSM.
-*   - w_wd_im undriven to the global FSM.
-*   - w_im_addr_cnt undriven to the global FSM.
-*   - w_instr_load undriven to the global FSM.
-*   - w_we_im undriven to the global FSM.
-*   - w_rdata_d [DEBUG_DATA] undriven to the global FSM.
-*   - [DEBUG_DATA] belonging to:
-*     - pc.
-*     - if_id_register.
-*     - id_ex_register.
-*     - ex_mem_register.
-*     - mem_wb_register.
-*   - w_halt_left undriven to the global FSM.
-*   - w_rst_rw_im undriven to the global FSM.
-*/
-
 /* 
 * Top supermodule, which orchestrates the whole HW.
-* Currently implemented: v3.7.
+* Currently implemented: v3.10.
 * Not all the names of the ports try to fit onto Verilog convention, but follow
 *  the names given for them on the reference book, for ease.
 *   - Data hazard with x5: `LW x5, 0(x2); BEQ x5, x4, label`. Two stalls.
-* NOTE: The parameter are accessory to the code, do not overwrite them
+* NOTE: The parameters are accessory to the code, do not overwrite them
 *  on possible instantiation.
 * NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
+*  SUB, AND, OR, LW, SW, BEQ, HALT, NOP. Shall be extended in the future.
 */
 module top_layer
   /* MODULE PARAMETERS */
@@ -47,14 +27,22 @@ module top_layer
     // number of bits of the forwarding control signals on muxes
     parameter NB_FW = 2,
     // number of bits of the address inputs on RAM 
-    parameter NB_RAM_ADDR = 6
+    parameter NB_RAM_ADDR = 6,
+    // number of bits of data received per rx, and sent per tx
+    parameter NB_DATA = 8,
+    // number of bits of the debug module general counter
+    parameter NB_D_CNT = 9
   )
   /* MODULE I/O PORT DECLARATION */
   (
     // master clock signal for all modules
     input wire clk,
     // active by HIGH sync reset for all modules
-    input wire i_rst
+    input wire i_rst,
+    // data rx, from the external-to-the-board world
+    input wire i_rx,
+    // data tx, to the external-from-the-board world
+    output wire o_tx
   );
   
   /* BODY */
@@ -69,15 +57,17 @@ module top_layer
   /* internal wires */
   // system as a whole related
   wire w_we;
+  /* IF related */
   // pc related
   wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
-  wire w_rst_rw_im, w_pc_rst;
+  wire w_pc_rst;
   // instr_ram related
   wire w_we_im, w_instr_load;
   wire [NB_RAM_ADDR-1:0] w_im_addr_cnt, w_im_addr;
   wire [NB_WORD-1:0] w_wd_im, w_instr;
-  // ID related
-  wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id, w_Flush;
+  /* ID related */
+  wire [NB_WORD-1:0] w_pc_if_id, w_instr_if_id;
+  wire w_Flush;
   // hazard_detection related
   wire w_PCWrite, w_if_id_write, w_id_ex_bubble;
   // halt related
@@ -96,7 +86,7 @@ module top_layer
   reg [NB_WORD-1:0] r_mux2_o, r_mux3_o;
   // imm_gen related
   wire [NB_WORD-1:0] w_imm;
-  // EX related
+  /* EX related */
   wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_ALUOp_id_ex, w_MemWrite_id_ex,
     w_ALUSrc_id_ex, w_RegWrite_id_ex, w_funct7_5_id_ex;
   wire [NB_WORD-1:0] w_rdata_1_id_ex, w_rdata_2_id_ex, w_imm_id_ex;
@@ -108,7 +98,7 @@ module top_layer
   wire [NB_WORD-1:0] w_ALU_operand_2, w_ARes;
   // forwarding related
   wire [NB_FW-1:0] w_fw_0, w_fw_1, w_fw_2, w_fw_3;
-  // MEM related
+  /* MEM related */
   wire w_MemRead_ex_mem, w_MemtoReg_ex_mem, w_MemWrite_ex_mem,
     w_RegWrite_ex_mem;
   wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
@@ -116,13 +106,23 @@ module top_layer
   // data_ram related
   wire w_we_dm;
   wire [NB_WORD-1:0] w_dm_rd, w_dm_debug_rd;
-  wire [NB_RAM_ADDR-1:0] w_dm_debug_addr;
-  // WB related
+  /* WB related */
   wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb;
   wire [NB_FIELDS-1:0] w_rd_mem_wb;
   wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb;
+  /* not part of the pipeline related */
+  // global_fsm related
+  wire w_rw_im_req, w_rw_im_done, w_dbg_req, w_dbg_done;
+  // im_rewriter related
+  wire w_rst_rw_im;
+  // debug related
+  wire [NB_D_CNT-1:0] w_d_cnt;
+  // uart related
+  wire w_rx_data_rdy, w_tx_start, w_tx_done, w_brg_tick;
+  wire [NB_DATA-1:0] w_rx_data, w_tx_data;
   
   /* modules instantiation & wiring; L-to-R and U-to-B looking at the fig. */
+  /* INNATE TO THE PIPELINE MODULES AND LOGIC */
   // mux 0
   assign w_pc_d = w_take_branch ? w_adder_b_o : w_adder_4_o;
   
@@ -230,7 +230,7 @@ module top_layer
     .i_wdata(w_reg_wd),
     .o_rdata1(w_rdata_1),
     .o_rdata2(w_rdata_2),
-    .i_raddrd(w_raddrd),
+    .i_raddrd(w_d_cnt[6:2]),
     .o_rdatad(w_rdata_d)
   );
   
@@ -388,8 +388,8 @@ module top_layer
     .o_MemWrite_q(w_MemWrite_ex_mem),
     .i_ALU_res_d(w_ARes),
     .o_ALU_res_q(w_ARes_ex_mem),
-    .i_read_data_2_d(r_wd_dm),
-    .o_read_data_2_q(w_wd_dm_ex_mem),
+    .i_wd_dm_d(r_wd_dm),
+    .o_wd_dm_q(w_wd_dm_ex_mem),
     .i_rd_d(w_rd_id_ex),
     .o_rd_q(w_rd_ex_mem)
   );
@@ -402,7 +402,7 @@ module top_layer
     .i_we(w_we_dm),
     // RAM addresses per word (64 entries)
     .i_data_addr_a(w_ARes_ex_mem[7:2]),
-    .i_data_addr_b(w_dm_debug_addr),
+    .i_data_addr_b(w_d_cnt[7:2]),
     .i_data_a(w_wd_dm_ex_mem),
     .o_data_a(w_dm_rd),
     .o_data_b(w_dm_debug_rd)
@@ -426,4 +426,101 @@ module top_layer
   
   // mux 7
   assign w_reg_wd = w_MemtoReg_mem_wb ? w_dm_rd_mem_wb : w_ARes_mem_wb;
+  
+  /* MODULES THAT CONTROL AND READ THE PIPELINE */
+  global_FSM global_fsm (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_rx_data(w_rx_data),
+    .i_rx_data_rdy(w_rx_data_rdy),
+    .i_halt_left(w_halt_left),
+    .o_we(w_we),
+    .o_rw_im_req(w_rw_im_req),
+    .i_rw_im_done(w_rw_im_done),
+    .o_dbg_req(w_dbg_req),
+    .i_dbg_done(w_dbg_done)
+  );
+  
+  IM_rewriter im_rewriter (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_rx_data(w_rx_data),
+    .i_rx_data_rdy(w_rx_data_rdy),
+    .i_rw_im_req(w_rw_im_req),
+    .o_rw_im_done(w_rw_im_done),
+    .o_rst_rw_im(w_rst_rw_im),
+    .o_im_addr_cnt(w_im_addr_cnt),
+    .o_wd_im(w_wd_im),
+    .o_instr_load(w_instr_load),
+    .o_we_im(w_we_im)
+  );
+  
+  debug debug (
+    .clk(clk),
+    .i_rst(i_rst),
+    // uart
+    .i_tx_done(w_tx_done),
+    .o_tx_start(w_tx_start),
+    .o_tx_data(w_tx_data),
+    // global_fsm
+    .i_dbg_req(w_dbg_req),
+    .o_dbg_done(w_dbg_done),
+    // IF
+    .i_pc_q(w_pc_q),
+    // ID
+    .i_pc_if_id(w_pc_if_id),
+    .i_instr_if_id(w_instr_if_id),
+    .i_rdata_d(w_rdata_d),
+    // EX
+    .i_RegWrite_id_ex(w_RegWrite_id_ex),
+    .i_MemtoReg_id_ex(w_MemtoReg_id_ex),
+    .i_MemRead_id_ex(w_MemRead_id_ex),
+    .i_MemWrite_id_ex(w_MemWrite_id_ex),
+    .i_ALUSrc_id_ex(w_ALUSrc_id_ex),
+    .i_ALUOp_id_ex(w_ALUOp_id_ex),
+    .i_rdata_1_id_ex(w_rdata_1_id_ex),
+    .i_rdata_2_id_ex(w_rdata_2_id_ex),
+    .i_imm_id_ex(w_imm_id_ex),
+    .i_funct3_id_ex(w_funct3_id_ex),
+    .i_funct7_5_id_ex(w_funct7_5_id_ex),
+    .i_rs1_id_ex(w_rs1_id_ex),
+    .i_rs2_id_ex(w_rs2_id_ex),
+    .i_rd_id_ex(w_rd_id_ex),
+    // MEM
+    .i_RegWrite_ex_mem(w_RegWrite_ex_mem),
+    .i_MemtoReg_ex_mem(w_MemtoReg_ex_mem),
+    .i_MemRead_ex_mem(w_MemRead_ex_mem),
+    .i_MemWrite_ex_mem(w_MemWrite_ex_mem),
+    .i_ARes_ex_mem(w_ARes_ex_mem),
+    .i_wd_dm_ex_mem(w_wd_dm_ex_mem),
+    .i_rd_ex_mem(w_rd_ex_mem),
+    .i_dm_debug_rd(w_dm_debug_rd),
+    // WB
+    .i_RegWrite_mem_wb(w_RegWrite_mem_wb),
+    .i_MemtoReg_mem_wb(w_MemtoReg_mem_wb),
+    .i_rd_mem_wb(w_rd_mem_wb),
+    .i_dm_rd_mem_wb(w_dm_rd_mem_wb),
+    .i_ARes_mem_wb(w_ARes_mem_wb),
+    // owned
+    .o_d_cnt(w_d_cnt)
+  );
+  
+  baud_rate_generator brg (
+    .clk(clk),
+    .i_rst(i_rst),
+    .o_brg_tick(w_brg_tick)
+  );
+  
+  UART uart (
+    .clk(clk),
+    .i_rst(i_rst),
+    .i_brg_tick(w_brg_tick),
+    .i_rx(i_rx),
+    .o_rx_data(w_rx_data),
+    .o_rx_data_rdy(w_rx_data_rdy),
+    .i_tx_start(w_tx_start),
+    .i_tx_data(w_tx_data),
+    .o_tx(o_tx),
+    .o_tx_done(w_tx_done)
+  );
 endmodule

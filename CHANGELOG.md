@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-beta.1] - 2025-12-25
+
+### Added
+
+- Instantiation, and wiring/rewiring of the _new_ (some of them are actually reused from TP_2, namely `UART.v`, `baud_rate_generator.v`) modules on `top_layer.v`. This new version of the `top_layer.v` is release candidate for 3.10 and is ready to be tested.
+
+### Fixed
+
+- Bug on `IM_rewriter.v`. Previously, this module handled the torch of the runtime to the `global_fsm` while the `uart_rx` flag `tx_data_rdy` was still high, and this can be interpreted by an incoming command by the `global_fsm`, so now a new state was introduced before `DONE_S` in `IM_rewriter.v`: `WAIT_RX_IDLE_S` that awaits for the `tx_data_rdy` flag to go `LOW` before passing to `DONE_S` and handling the runtime torch to the `global_fsm`.
+
+
 ## [3.10.0-alpha.9] - 2025-12-25
 
 ### Added
