@@ -39,9 +39,9 @@ module EX_MEM_register
     // ALU related output values
     input wire [NB_WORD-1:0] i_ALU_res_d,
     output reg [NB_WORD-1:0] o_ALU_res_q,
-    // Read data 2
-    input wire [NB_WORD-1:0] i_read_data_2_d,
-    output reg [NB_WORD-1:0] o_read_data_2_q,
+    // write data, data memory
+    input wire [NB_WORD-1:0] i_wd_dm_d,
+    output reg [NB_WORD-1:0] o_wd_dm_q,
     // rd instruction field
     input wire [NB_RD-1:0] i_rd_d,
     output reg [NB_RD-1:0] o_rd_q
@@ -64,7 +64,7 @@ module EX_MEM_register
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;        
         o_ALU_res_q <= NULL_WORD;
-        o_read_data_2_q <= NULL_WORD;
+        o_wd_dm_q <= NULL_WORD;
         o_rd_q <= {NB_RD{1'b0}};
       end  
     // act, only if the write is enabled  
@@ -75,7 +75,7 @@ module EX_MEM_register
         o_MemRead_q <= i_MemRead_d;
         o_MemWrite_q <= i_MemWrite_d;
         o_ALU_res_q <= i_ALU_res_d;
-        o_read_data_2_q <= i_read_data_2_d;
+        o_wd_dm_q <= i_wd_dm_d;
         o_rd_q <= i_rd_d;
       end    
   end

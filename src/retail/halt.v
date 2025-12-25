@@ -1,14 +1,11 @@
 /* 
 * This module deals with the mechanics that are triggered when a HALT
-*  instruction is detected in the ID stage. These mechanics are:
-*   - introduce NOPs instructions on the IF/ID register for 4 clk cycles, which
-*    is enough to make the HALT instruction leave the pipeline, leaving all the
-*    in-between stages filled with NOP instructions. This is known as a
-*    "clean pipeline".
-*   - when the 4th clk cycle of NOPs introductions gets reached, this module
-*    raises the `o_halt_left` signal, that is "constantly" inspected by the
-*    global FSM.
+*  instruction is detected in the ID stage. Introduces NOPs instructions on the
+*  IF/ID at least up to the HALT instruction leaves the pipeline.
 * This module works sequentially on the falling (negedge) clk edge.
+* Internal and output registers are left latched on purpose, because once a HALT
+*  instruction leaves the pipeline you have only 2 options: manually reset the
+*  system; or auto-reset of the system through rewriting the instr_ram.
 */
 module halt
   /* MODULE I/O PORT DECLARATION */
@@ -19,11 +16,6 @@ module halt
   
   /* BODY */
   /* CONSTANTS */
-  // number of bits of the NOPs counter; and its reset value
-  localparam NB_NOP_CNT = 2;
-  localparam CNT_RST_VAL = {NB_NOP_CNT{1'b0}};
-  // counts until 2, but due to the switching of states, 4 clk cycles pass
-  localparam CNT_TOP_VAL = 2'b10;
   // number of bits of the state of the FSM
   localparam NB_STATE = 2;
   // possible states of the FSM
@@ -35,46 +27,43 @@ module halt
   localparam HIGH = 1'b1;
   
   /* INTERNAL AUX REGISTERS */
+  // FSM state
   reg [NB_STATE-1:0] state;
-  reg [NB_NOP_CNT-1:0] nop_cnt;
+  // aux counter
+  reg cnt;
   
   /* RTL */
   always @(negedge clk) begin
     if(i_rst) begin
-      // reset every single internal and output registers
+      // reset all internal registers
       state <= IDLE_S;
-      nop_cnt <= CNT_RST_VAL;
+      cnt <= LOW;
+      // reset all output registers
       o_if_id_flush_halt <= LOW;
       o_halt_left <= LOW;
     end else begin
       case(state)
         IDLE_S:
           begin
-            // a rst, if coming from DONE_S
-            o_halt_left <= LOW;
             // the control on ID can trigger the next state
             if(i_Halt) begin
+              // start filling the pipeline with NOPs
               o_if_id_flush_halt <= HIGH;
               state <= COUNTING_S;         
             end
           end
         COUNTING_S:
           begin
-            // allow HALT to leave the pipeline, while leaving NOPs filling
-            if(nop_cnt == CNT_TOP_VAL) begin
+            // two cycles hold, pipeline still being filled with NOPs
+            if(cnt)
               state <= DONE_S;
-            end else begin
-              nop_cnt <= nop_cnt + 1;  
-            end
+            else
+              cnt <= HIGH;
           end
         DONE_S:
           begin
-            // WARNING: next flag lasts 1 clk cycle
+            // next flag (and others prev set) remains HIGH up to a sync reset
             o_halt_left <= HIGH;
-            // reset what can be reset
-            nop_cnt <= CNT_RST_VAL;
-            state <= IDLE_S;
-            o_if_id_flush_halt <= LOW;
           end  
       endcase
     end

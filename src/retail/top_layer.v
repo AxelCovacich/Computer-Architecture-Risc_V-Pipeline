@@ -15,7 +15,7 @@
 *     - ex_mem_register.
 *     - mem_wb_register.
 *   - w_halt_left undriven to the global FSM.
-*   - w_pc_rst_rw_im undriven to the global FSM.
+*   - w_rst_rw_im undriven to the global FSM.
 */
 
 /* 
@@ -71,7 +71,7 @@ module top_layer
   wire w_we;
   // pc related
   wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
-  wire w_pc_rst_rw_im, w_pc_rst;
+  wire w_rst_rw_im, w_pc_rst;
   // instr_ram related
   wire w_we_im, w_instr_load;
   wire [NB_RAM_ADDR-1:0] w_im_addr_cnt, w_im_addr;
@@ -81,7 +81,7 @@ module top_layer
   // hazard_detection related
   wire w_PCWrite, w_if_id_write, w_id_ex_bubble;
   // halt related
-  wire w_if_id_flush_halt, w_halt_left;
+  wire w_halt_rst, w_if_id_flush_halt, w_halt_left;
   // control related
   wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite,
     w_ALUOp, w_Halt, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
@@ -127,7 +127,7 @@ module top_layer
   assign w_pc_d = w_take_branch ? w_adder_b_o : w_adder_4_o;
   
   // pc reset logic
-  assign w_pc_rst = w_pc_rst_rw_im | i_rst;
+  assign w_pc_rst = w_rst_rw_im | i_rst;
   
   PC pc (
     .clk(clk),
@@ -186,9 +186,12 @@ module top_layer
     .i_MemRead_ex_mem(w_MemRead_ex_mem)
   );
   
+  // halt reset logic
+  assign w_halt_rst = w_rst_rw_im | i_rst;
+  
   halt halt (
     .clk(clk),
-    .i_rst(i_rst),
+    .i_rst(w_halt_rst),
     .i_Halt(w_Halt),
     .o_if_id_flush_halt(w_if_id_flush_halt),
     .o_halt_left(w_halt_left)

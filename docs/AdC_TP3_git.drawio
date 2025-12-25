@@ -1,6 +1,6 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0" version="29.2.7">
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0" version="29.2.9">
   <diagram name="Page-1" id="fcTNv6irhghYc0k2tYif">
-    <mxGraphModel dx="1388" dy="689" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
+    <mxGraphModel dx="1388" dy="718" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3300" pageHeight="4681" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -124,8 +124,23 @@
             <mxPoint x="1002" y="482" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="942Ko-M40bxOJPQ0sAaU-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FIGURE 4.64&lt;br&gt;+&lt;br&gt;RV32I_pipeline" vertex="1">
+        <mxCell id="942Ko-M40bxOJPQ0sAaU-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FIGURE 4.64&lt;br&gt;+&lt;br&gt;RV32I_pipeline_v2" vertex="1">
           <mxGeometry height="30" width="100" x="954" y="436" as="geometry" />
+        </mxCell>
+        <mxCell id="taXpFPNswNNhLGD_YLMd-2" edge="1" parent="1" source="942Ko-M40bxOJPQ0sAaU-3" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1020" y="749.83" as="sourcePoint" />
+            <mxPoint x="1090" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="taXpFPNswNNhLGD_YLMd-3" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;dashed=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1090" y="740" as="sourcePoint" />
+            <mxPoint x="1140" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="taXpFPNswNNhLGD_YLMd-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FIGURE 4.64&lt;br&gt;+&lt;br&gt;RV32I_pipeline_v3" vertex="1">
+          <mxGeometry height="30" width="100" x="1092" y="517" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

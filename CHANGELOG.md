@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0-alpha.9] - 2025-12-25
+
+### Added
+
+- `global_FSM.v` coded.
+- `IM_rewriter.v` coded.
+- `debug.v` coded.
+
+### Changed
+
+- Updated documentation related to versioning: `docs/AdC_TP3_git.drawio`, `docs/AdC_TP3_git.png`, and `docs/VERSION_map.txt`.
+- Aesthetic only changes to `docs/instructions_to_implement.xlsx`.
+- On `top_layer`, changes were applies regarding how to reset the pc, and the halt modules.
+
+### Fixed
+
+- Bug on `halt.v`. Paired with `global_FSM.v` depending on if you used RUN_CMD or STEP_CMD by STEP_CMD to "finish with the program", the HALT instruction would actually leave the pipeline, or not, by 1 cycle, respectively. With the bugfix, we ensure that in both cases the HALT instruction gets absolutely out of the pipeline, and remains filled with NOP instructions.
+- On `EX_MEM_register.v`, naming of certain input and ouput got obsolete. They were updated to match `RV32I_pipeline_v3` graph.
+
+
 ## [3.10.0-alpha.8] - 2025-12-21
 
 ### Changed

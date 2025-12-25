@@ -1,3 +1,4 @@
 - 3.3.0.beta.1 => FIGURE 4.6 (libro de referencia).
 - 3.3.1.beta.1 => FIGURE 4.21 (libro de referencia).
-- 3.7.1.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline (grafo propio).
+- 3.7.1.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v2 (grafo propio).
+- 3.10.0.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v3 (grafo propio).
