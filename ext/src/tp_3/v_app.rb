@@ -1,15 +1,13 @@
+# An instance of this class is a FXRuby GUI.
 class App < FXApp
 
   include Fonts
 
-  VERSION = '0.1-alpha'.freeze 
-  MAIN_COLOR = FXColor::LightSkyBlue1.freeze
-  SECONDARY_COLOR = FXRGB(174, 171, 239).freeze
+  VERSION = '3.11.0-alpha'.freeze
   ICON_PATH = "#{File.dirname(File.dirname(File.dirname(__FILE__)))}/data/icon.png".freeze
 
   attr_reader :icon, :fonts, :main_window
-
-  # @param wd [String]
+  
   def initialize
     super
     initialize_fonts()

@@ -26,10 +26,10 @@ module ALU_control
   * "DECODE" means that the i_ALUOp still doesn't defined the exact
   *  o_ALU_operation to use, and needs further decoding. It falls under that
   *  treatment too, those instructions that don't care about the ALU processing,
-  *  such as BEQ, and related instructions.
+  *  such as BEQ, NOP, etc.
   */
-  localparam ALUOP_LW_SW = 1'b0;
-  localparam ALUOP_DECODE = 1'b1;
+  localparam ALUOP_DECODE = 1'b0;
+  localparam ALUOP_LW_SW = 1'b1;
   // i_funct3 field values for some R-Type instrs
   localparam F3_AND = 3'b111;
   localparam F3_OR = 3'b110;
@@ -43,7 +43,8 @@ module ALU_control
   /* RTL */
   // will be refactored on next versions
   always @(*) begin
-    if(i_ALUOp == ALUOP_LW_SW)
+    if(i_ALUOp)
+      // ALUOP_LW_SW
       o_ALU_operation = ADD;
     else
       // ALUOP_DECODE ("don't care" instructions fall here too)
@@ -52,12 +53,13 @@ module ALU_control
       else
         case(i_funct3)
           F3_AND:
+            // NOP and HALT instrs fall here too
             o_ALU_operation = AND;
           F3_OR:
             o_ALU_operation = OR;
           // F3_ADD
           default:
-            o_ALU_operation = ADD;              
+            o_ALU_operation = ADD;
         endcase
   end  
 endmodule

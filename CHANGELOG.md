@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.11.0-beta.1] - 2025-12-29
+
+### Added
+
+- External app completely re-worked and extended, form the ashes of the TP_2.
+
+### Fixed
+
+- `control.v` was returning `HIGH` for the `ALUOp` control signal on a `NOP` instruction, which is wrong (all control signals must be `LOW` during a `NOP`).
+- `ALU_control.v` had to be changed to commit to the last fix.
+
+
 ## [3.10.0-beta.2] - 2025-12-25
 
 ### Changed

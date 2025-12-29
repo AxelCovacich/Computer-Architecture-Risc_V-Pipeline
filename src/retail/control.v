@@ -34,8 +34,8 @@ module control
   *  treatment too, those instructions that don't care about the ALU processing,
   *  such as BEQ, and related instructions.
   */
-  localparam ALUOP_LW_SW = 1'b0;
-  localparam ALUOP_DECODE = 1'b1;
+  localparam ALUOP_DECODE = 1'b0;
+  localparam ALUOP_LW_SW = 1'b1;
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;

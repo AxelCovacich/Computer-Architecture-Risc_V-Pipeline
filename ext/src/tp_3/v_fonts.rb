@@ -1,4 +1,4 @@
-# Mandatory to be included inside an FXApp class. #initialize_fonts() should be called after the #FXApp instance got initialized.
+# Include it inside an FXApp class. #initialize_fonts() should be called after the #FXApp instance gets initialized.
 module Fonts
 
   BOLD = 'Segoe UI,90,bold,5,0,1,0'
@@ -9,7 +9,7 @@ module Fonts
 
   attr_reader :fonts
 
-  # Needs of a valid #FXApp as self before getting called. Note that the :normal font is set after the first widget gets created.
+  # Needs of a valid #FXApp as self before getting called.
   def initialize_fonts
     @fonts = {}
     @fonts[:bold] = FXFont.new(self, BOLD)

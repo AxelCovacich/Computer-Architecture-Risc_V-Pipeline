@@ -52,7 +52,7 @@ module imm_gen
       J_TYPE:
         o_imm = {{11{i_instr[31]}}, i_instr[31], i_instr[19:12],
           i_instr[20], i_instr[30:21], 1'b0};
-      // R-type, or undefined opcode generates a null output     
+      // R-type, custom, or undefined opcode generates a null output     
       default:  
         o_imm = NULL_WORD;
     endcase            
