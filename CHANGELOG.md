@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-alpha.1] - 2025-12-30
+
+### Changed
+
+- Documentation updated, specially the XLSX. The rest of the instructions to implement were added to the main tab, as a guideline.
+
+
 ## [3.11.0-beta.1] - 2025-12-29
 
 ### Added
