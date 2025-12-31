@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-alpha.3] - 2025-12-31
+
+### Added
+
+- Implemented new instructions: ADDI, SLTI, SLTIU, XORI, ORI, ANDI, SLLI, SRLI, SRAI. They are all arithmetic-logic I-type instructions.
+
+
 ## [3.12.0-alpha.2] - 2025-12-31
 
 ### Added

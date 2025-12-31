@@ -13,6 +13,8 @@ module debug
     parameter NB_WORD = 32,
     // number of bits of the register file address to operate with by default
     parameter NB_REGS_ADDR = 5,
+    // number of bits of the ALUOp control signal
+    parameter NB_ALUOP = 2,
     // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
     // number of bits for the rs1, rs2, and rd instruction fields
@@ -56,7 +58,7 @@ module debug
     input wire i_MemRead_id_ex,
     input wire i_MemWrite_id_ex,
     input wire i_ALUSrc_id_ex,
-    input wire i_ALUOp_id_ex,
+    input wire [NB_ALUOP-1:0] i_ALUOp_id_ex,
     // from register file
     input wire [NB_WORD-1:0] i_rdata_1_id_ex,
     input wire [NB_WORD-1:0] i_rdata_2_id_ex,
@@ -172,7 +174,7 @@ module debug
                 10: o_tx_data <= i_instr_if_id[BYTE2_MSB:BYTE2_LSB];
                 11: o_tx_data <= i_instr_if_id[BYTE3_MSB:BYTE3_LSB];
                 // EX
-                12: o_tx_data <= {2'b00, i_ALUOp_id_ex, i_ALUSrc_id_ex,
+                12: o_tx_data <= {1'b0, i_ALUOp_id_ex, i_ALUSrc_id_ex,
                   i_MemWrite_id_ex, i_MemRead_id_ex, i_MemtoReg_id_ex,
                   i_RegWrite_id_ex};
                 13: o_tx_data <= i_rdata_1_id_ex[BYTE0_MSB:BYTE0_LSB];

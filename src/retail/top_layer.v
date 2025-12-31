@@ -1,13 +1,11 @@
 /* 
 * Top supermodule, which orchestrates the whole HW.
-* Currently implemented: v3.10.
+* Currently implemented: v3.12.
 * Not all the names of the ports try to fit onto Verilog convention, but follow
 *  the names given for them on the reference book, for ease.
 *   - Data hazard with x5: `LW x5, 0(x2); BEQ x5, x4, label`. Two stalls.
 * NOTE: The parameters are accessory to the code, do not overwrite them
 *  on possible instantiation.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ, HALT, NOP. Shall be extended in the future.
 */
 module top_layer
   /* MODULE PARAMETERS */
@@ -15,9 +13,11 @@ module top_layer
     // number of bits of word to operate with by default
     parameter NB_WORD = 32,
     // number of bits of the persisted control signals, bundled
-    parameter NB_PERSISTED_CTRL_SIGNALS = 6,
+    parameter NB_PERSISTED_CTRL_SIGNALS = 7,
     // number of bits of the address inputs on registers
     parameter NB_REG_ADDR = 5,
+    // number of bits of the ALUOp control signal
+    parameter NB_ALUOP = 2,
     // number of bits of the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5,
     // number of bits of the funct3 instruction field
@@ -73,9 +73,10 @@ module top_layer
   // halt related
   wire w_halt_rst, w_if_id_flush_halt, w_halt_left;
   // control related
-  wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite,
-    w_ALUOp, w_Halt, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
-    w_RegWrite_id, w_ALUOp_id;
+  wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite, 
+    w_Halt, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
+    w_RegWrite_id;
+  wire [NB_ALUOP-1:0] w_ALUOp, w_ALUOp_id;   
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
   // registers related
   wire [NB_REG_ADDR-1:0] w_raddrd;
@@ -87,8 +88,9 @@ module top_layer
   // imm_gen related
   wire [NB_WORD-1:0] w_imm;
   /* EX related */
-  wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_ALUOp_id_ex, w_MemWrite_id_ex,
-    w_ALUSrc_id_ex, w_RegWrite_id_ex, w_funct7_5_id_ex;
+  wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_MemWrite_id_ex, w_ALUSrc_id_ex,
+    w_RegWrite_id_ex, w_funct7_5_id_ex;
+  wire [NB_ALUOP-1:0] w_ALUOp_id_ex;
   wire [NB_WORD-1:0] w_rdata_1_id_ex, w_rdata_2_id_ex, w_imm_id_ex;
   wire [NB_FUNCT3-1:0] w_funct3_id_ex;
   wire [NB_FIELDS-1:0] w_rs1_id_ex, w_rs2_id_ex, w_rd_id_ex;

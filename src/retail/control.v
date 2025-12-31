@@ -3,23 +3,31 @@
 * Controls most of the control signals of the system, basing his judgment only
 *  on the opcode of the instr passing the stage in which this module is
 *  inserted into: ID.
-* The name of the ports doesn't try to fit onto Verilog convention, but follow
-*  the names given for them on the reference book, this time.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ, NOP, HALT. Shall be extended in the future.
+* The name of some ports don't try to fit onto Verilog convention, but follow
+*  the names given for them on the reference book.
+* NOTE: The parameters are accessory to the code, do not overwrite them
+*  on instantiation.
 */
 module control
+  /* MODULE PARAMETERS */
+  #(
+    // number of bits of the instr opcode
+    parameter NB_OPCODE = 7,
+    // number of bits of the ALUOp control signal
+    parameter NB_ALUOP = 2
+  )
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire [6:0] i_opcode,
+    input wire [NB_OPCODE-1:0] i_opcode,
     output reg o_ALUSrc, o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite,
-      o_Branch, o_ALUOp, o_Halt
+      o_Branch, o_Halt,
+    output reg [NB_ALUOP-1:0] o_ALUOp
   );
   
   /* BODY */
   /* CONSTANTS */
   /* i_opcode possible values */
-  // base instructions + the rest of the R types
+  // base instrs + the rest of the R types
   localparam LW = 7'b0000011;
   localparam SW = 7'b0100011;
   localparam BEQ = 7'b1100011;
@@ -28,15 +36,18 @@ module control
   localparam HALT = 7'b0001011;
   // custom-1; not the `ADDI x0, x0, 0`, for ease
   localparam NOP = 7'b0101011;
+  // arithmetic-logic instrs with immediate
+  localparam AL_IMM = 7'b0010011;
   /* 
   * o_ALUOp possible values (aka kind of instr being processed).
-  * "DECODE" means that the o_ALUOp still doesn't defined the exact
-  *  ALU operation to use, and needs further decoding. It falls under that
-  *  treatment too, those instructions that don't care about the ALU processing,
-  *  such as HALT, NOP, BEQ, and related instructions.
+  * "DECODE" means that the o_ALUOp still doesn't defined the exact ALU
+  * operation to use, and needs further decoding. It falls under that treatment
+  * too ("R_DECODE" specifically), those instructions that don't care about the
+  * ALU processing, such as HALT, NOP, BEQ, and so on.
   */
-  localparam ALUOP_DECODE = 1'b0;
-  localparam ALUOP_LW_SW = 1'b1;
+  localparam ALUOP_R_DECODE = 2'b00;
+  localparam ALUOP_LW_SW = 2'b01;
+  localparam ALUOP_I_DECODE = 2'b10;
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
@@ -75,20 +86,8 @@ module control
           o_MemWrite = LOW;
           o_Branch = HIGH;
           // a "don't care" case, as branching is resolved in ID (not at EX)
-          o_ALUOp = ALUOP_DECODE;
+          o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW;
-        end
-      HALT:
-        begin
-          o_ALUSrc = LOW;
-          o_MemtoReg = LOW;
-          o_RegWrite = LOW;
-          o_MemRead = LOW;
-          o_MemWrite = LOW;
-          o_Branch = LOW;
-          // a "don't care" case
-          o_ALUOp = ALUOP_DECODE;
-          o_Halt = HIGH;
         end
       R_TYPE:
         begin
@@ -99,8 +98,32 @@ module control
           o_MemWrite = LOW;
           o_Branch = LOW;
           // needs further decoding in the ALU_control module
-          o_ALUOp = ALUOP_DECODE;
+          o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
+        end
+      AL_IMM:
+        begin
+          o_ALUSrc = HIGH;
+          o_MemtoReg = LOW;
+          o_RegWrite = HIGH;
+          o_MemRead = LOW;
+          o_MemWrite = LOW;
+          o_Branch = LOW;
+          // needs further decoding in the ALU_control module
+          o_ALUOp = ALUOP_I_DECODE;
+          o_Halt = LOW; 
+        end
+      HALT:
+        begin
+          o_ALUSrc = LOW;
+          o_MemtoReg = LOW;
+          o_RegWrite = LOW;
+          o_MemRead = LOW;
+          o_MemWrite = LOW;
+          o_Branch = LOW;
+          // a "don't care" case
+          o_ALUOp = ALUOP_R_DECODE;
+          o_Halt = HIGH;
         end
       NOP:
         begin
@@ -111,7 +134,7 @@ module control
           o_MemWrite = LOW;
           o_Branch = LOW;
           // a "don't care" case
-          o_ALUOp = ALUOP_DECODE;
+          o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
         end
       // any unknown or non supported instruction falls here (as a NOP)
@@ -124,7 +147,7 @@ module control
           o_MemWrite = LOW;
           o_Branch = LOW;
           // a "don't care" case
-          o_ALUOp = ALUOP_DECODE;
+          o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
         end
     endcase

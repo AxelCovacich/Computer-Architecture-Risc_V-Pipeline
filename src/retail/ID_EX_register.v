@@ -11,7 +11,7 @@
 *       - MemWrite [1]
 *     - EX:
 *       - ALUSrc [1]
-*       - ALUOp [1]
+*       - ALUOp [2]
 *   - Read data 1 [32]
 *   - Read data 2 [32]
 *   - Imm Gen [32]
@@ -22,8 +22,6 @@
 *   - rd instruction field [5]
 * NOTE: The parameters are accessory to the code, do not overwrite them
 *  on instantiation.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
 */
 module ID_EX_register
   /* MODULE PARAMETERS */
@@ -32,6 +30,8 @@ module ID_EX_register
     parameter NB_WORD = 32,
     // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
+    // number of bits of the ALUOp control signal
+    parameter NB_ALUOP = 2,
     // number of bits for the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5
   )
@@ -47,8 +47,10 @@ module ID_EX_register
     input wire i_MemRead_d, i_MemWrite_d,
     output reg o_MemRead_q, o_MemWrite_q,   
     // Control related signals for EX
-    input wire i_ALUSrc_d, i_ALUOp_d,
-    output reg o_ALUSrc_q, o_ALUOp_q,  
+    input wire i_ALUSrc_d,
+    output reg o_ALUSrc_q,
+    input wire [NB_ALUOP-1:0] i_ALUOp_d,
+    output reg [NB_ALUOP-1:0] o_ALUOp_q,
     // Read data 1
     input wire [NB_WORD-1:0] i_read_data_1_d,
     output reg [NB_WORD-1:0] o_read_data_1_q,
@@ -80,7 +82,8 @@ module ID_EX_register
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
-  // others
+  // others}
+  localparam NULL_ALUOP = {NB_ALUOP{1'b0}};
   localparam NULL_FUNCT3 = {NB_FUNCT3{1'b0}};
   localparam NULL_FIELD = {NB_FIELDS{1'b0}}; 
   localparam NULL_WORD = {NB_WORD{1'b0}};
@@ -94,7 +97,7 @@ module ID_EX_register
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;
         o_ALUSrc_q <= LOW;
-        o_ALUOp_q <= LOW;
+        o_ALUOp_q <= NULL_ALUOP;
         o_read_data_1_q <= NULL_WORD;
         o_read_data_2_q <= NULL_WORD;
         o_imm_q <= NULL_WORD;

@@ -110,7 +110,8 @@ class Artix7UART
     ub = @rx_frame[12]
     stage[:MemRead] = (ub & BIT_MASKS[2]) != 0 ? HIGH : LOW
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
-    stage[:ALUOp] = (ub & BIT_MASKS[5]) != 0 ? HIGH : LOW
+    # bits 5, and 6 used for ALUOp
+    stage[:ALUOp] = (ub & 0b01100000) >> 5
     stage[:MemWrite] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
     stage[:ALUSrc] = (ub & BIT_MASKS[4]) != 0 ? HIGH : LOW
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
@@ -119,7 +120,7 @@ class Artix7UART
     stage[:imm] = dw.call(@rx_frame[21..24])
     ub = @rx_frame[25]
     # bits 0, 1, and 2 used for funct3
-    stage[:funct3] = (ub & 7)
+    stage[:funct3] = (ub & 0b00000111)
     stage[:funct7_5] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
     stage[:rs1] = @rx_frame[26]
     stage[:rs2] = @rx_frame[27]
@@ -140,7 +141,7 @@ class Artix7UART
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
     # bits 2, 3, 4, 5 and 6 used for rd
-    stage[:rd] = (ub & 124) >> 2
+    stage[:rd] = (ub & 0b01111100) >> 2
     stage[:dm_rd] = dw.call(@rx_frame[40..43])
     stage[:ALU_res] = dw.call(@rx_frame[44..47])
     # registers
