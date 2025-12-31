@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-alpha.2] - 2025-12-31
+
+### Added
+
+- Implemented new instructions: SLL, SLT, SLTU, XOR, SRL, SRA. They are all R-type instructions.
+
+
 ## [3.12.0-alpha.1] - 2025-12-30
 
 ### Changed

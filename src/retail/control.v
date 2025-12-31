@@ -18,7 +18,8 @@ module control
   
   /* BODY */
   /* CONSTANTS */
-  // i_opcode possible values
+  /* i_opcode possible values */
+  // base instructions + the rest of the R types
   localparam LW = 7'b0000011;
   localparam SW = 7'b0100011;
   localparam BEQ = 7'b1100011;
@@ -32,7 +33,7 @@ module control
   * "DECODE" means that the o_ALUOp still doesn't defined the exact
   *  ALU operation to use, and needs further decoding. It falls under that
   *  treatment too, those instructions that don't care about the ALU processing,
-  *  such as BEQ, and related instructions.
+  *  such as HALT, NOP, BEQ, and related instructions.
   */
   localparam ALUOP_DECODE = 1'b0;
   localparam ALUOP_LW_SW = 1'b1;

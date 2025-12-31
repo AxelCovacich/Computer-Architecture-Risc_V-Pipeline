@@ -1,6 +1,6 @@
 /* 
-* Arithmetic-Logic Unit that performs 4 elemental operations:
-*   ADD, SUB, AND, OR.
+* Arithmetic-Logic Unit that performs 10 elemental operations:
+*   AND, OR, ADD, SUB, SLL, SLT, SLTU, XOR, SRL, and SRA.
 * Operation codes are hardcoded, and are 4-bit long.
 * Instructions LW and SW indirectly uses ADD on the ALU.
 * Operates over N-bits.
@@ -24,11 +24,19 @@ module ALU_4_op
   /* CONSTANTS */
   // opcodes
 	localparam AND = 4'b0000;
-	localparam OR = 4'b0001;
+  localparam OR = 4'b0001;
   localparam ADD = 4'b0010;
-  localparam SUB = 4'b0110;
+  localparam SUB = 4'b0011;
+  localparam SLL = 4'b0100;
+  localparam SLT = 4'b0101;
+  localparam SLTU = 4'b0110;
+  localparam XOR = 4'b0111;
+  localparam SRL = 4'b1000;
+  localparam SRA = 4'b1001;
   // others
   localparam NULL_WORD = {NB_WORD{1'b0}};
+  localparam LOW = NULL_WORD;
+  localparam HIGH = {{(NB_WORD-1){1'b0}}, 1'b1};
   
   /* RTL */
   always @(*) begin
@@ -43,6 +51,21 @@ module ALU_4_op
       SUB:
         // regular truncation might happen here, expected
         o_result = i_data_a - i_data_b;
+      SLL:
+        // using more than the 5 LSB of i_data_b makes no sense
+        o_result = i_data_a << i_data_b[4:0];
+      SLT:
+        // sign casting is needed
+        o_result = ($signed(i_data_a) < $signed(i_data_b)) ? HIGH : LOW;
+      SLTU:
+        o_result = (i_data_a < i_data_b) ? HIGH : LOW;
+      XOR:
+        o_result = i_data_a ^ i_data_b;
+      SRL:
+        o_result = i_data_a >> i_data_b[4:0];
+      SRA:
+        // sign casting is needed
+        o_result = $signed(i_data_a) >>> i_data_b[4:0];
       default:
         // on unknown opcode, this is the default value
         o_result = NULL_WORD;
