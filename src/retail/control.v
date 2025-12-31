@@ -27,10 +27,10 @@ module control
   /* BODY */
   /* CONSTANTS */
   /* i_opcode possible values */
-  // base instrs + the rest of the R types
+  // base instrs + the rest of the R & B types
   localparam LW = 7'b0000011;
   localparam SW = 7'b0100011;
-  localparam BEQ = 7'b1100011;
+  localparam B_TYPE = 7'b1100011;
   localparam R_TYPE = 7'b0110011;
   // custom-0; shall drain pipeline
   localparam HALT = 7'b0001011;
@@ -77,7 +77,7 @@ module control
           o_ALUOp = ALUOP_LW_SW;
           o_Halt = LOW;
         end
-      BEQ:
+      B_TYPE:
         begin
           o_ALUSrc = LOW;
           o_MemtoReg = LOW;

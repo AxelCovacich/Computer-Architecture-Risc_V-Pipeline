@@ -267,7 +267,8 @@ module top_layer
   end
   
   // branching logic
-  assign w_take_branch = w_Branch & (~(|(r_mux2_o ^ r_mux3_o)));
+  assign w_take_branch = w_Branch & (w_instr_if_id[12] ? |(r_mux2_o ^ r_mux3_o)
+    : ~(|(r_mux2_o ^ r_mux3_o)));
   
   adder adder_b (
     .i_operand1(w_pc_if_id),

@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-alpha.4] - 2025-12-31
+
+### Added
+
+- Implemented new instruction: BNE.
+
+
 ## [3.12.0-alpha.3] - 2025-12-31
 
 ### Added
