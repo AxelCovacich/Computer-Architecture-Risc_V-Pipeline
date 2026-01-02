@@ -42,14 +42,16 @@ module control
   // unconditional jumping instructions
   localparam JALR = 7'b1100111;
   localparam JAL = 7'b1101111;
+  // lone U-type instruction
+  localparam LUI = 7'b0110111;
   /* 
   * o_ALUOp possible values. "DECODE" means that the o_ALUOp still doesn't
   * defined the exact ALU operation to use, and needs further decoding.
   */
-  localparam ALUOP_DONT_CARE = 2'b00;
-  localparam ALUOP_ADD = 2'b01;
-  localparam ALUOP_R_DECODE = 2'b10;
-  localparam ALUOP_I_DECODE = 2'b11;
+  localparam ALUOP_ADD = 2'b00;
+  localparam ALUOP_R_DECODE = 2'b01;
+  localparam ALUOP_I_DECODE = 2'b10;
+  localparam ALUOP_LIU = 2'b11;
   /* o_PCSrc possible values */
   localparam PCSRC_NORMAL = 2'b00;
   // relative to PC "current value" (BEQ, BNE, and JAL)
@@ -102,7 +104,8 @@ module control
           o_MemRead = LOW;
           o_MemWrite = LOW;
           o_PCSrc = i_take_branch ? PCSRC_RELATIVE : PCSRC_NORMAL;
-          o_ALUOp = ALUOP_DONT_CARE;
+          // a "don't care" case
+          o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
           o_uses_rs2 = HIGH;
@@ -161,6 +164,19 @@ module control
           o_uses_rs1 = HIGH;
           o_uses_rs2 = LOW;
         end
+      LUI:
+        begin
+          o_ALUSrc = ALUSRC_IMM;
+          o_MemtoReg = LOW;
+          o_RegWrite = HIGH;
+          o_MemRead = LOW;
+          o_MemWrite = LOW;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_LIU;
+          o_Halt = LOW; 
+          o_uses_rs1 = LOW;
+          o_uses_rs2 = LOW;
+        end
       HALT:
         begin
           // a "don't care" case
@@ -170,7 +186,8 @@ module control
           o_MemRead = LOW;
           o_MemWrite = LOW;
           o_PCSrc = PCSRC_NORMAL;
-          o_ALUOp = ALUOP_DONT_CARE;
+          // a "don't care" case
+          o_ALUOp = ALUOP_ADD;
           o_Halt = HIGH;
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
@@ -184,7 +201,8 @@ module control
           o_MemRead = LOW;
           o_MemWrite = LOW;
           o_PCSrc = PCSRC_NORMAL;
-          o_ALUOp = ALUOP_DONT_CARE;
+          // a "don't care" case
+          o_ALUOp = ALUOP_ADD;
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
@@ -199,7 +217,8 @@ module control
           o_MemRead = LOW;
           o_MemWrite = LOW;
           o_PCSrc = PCSRC_NORMAL;
-          o_ALUOp = ALUOP_DONT_CARE;
+          // a "don't care" case
+          o_ALUOp = ALUOP_ADD;
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;

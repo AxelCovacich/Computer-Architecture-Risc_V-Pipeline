@@ -35,10 +35,10 @@ module ALU_control
   * i_ALUOp possible values. "DECODE" means that the i_ALUOp still doesn't
   * defined the exact ALU operation to use, and needs further decoding.
   */
-  localparam ALUOP_DONT_CARE = 2'b00;
-  localparam ALUOP_ADD = 2'b01;
-  localparam ALUOP_R_DECODE = 2'b10;
-  localparam ALUOP_I_DECODE = 2'b11;
+  localparam ALUOP_ADD = 2'b00;
+  localparam ALUOP_R_DECODE = 2'b01;
+  localparam ALUOP_I_DECODE = 2'b10;
+  localparam ALUOP_LIU = 2'b11;
   // i_funct3 field values for the R-Type instrs
   localparam F3_AND = 3'b111;
   localparam F3_OR = 3'b110;
@@ -59,11 +59,14 @@ module ALU_control
   localparam XOR = 4'b0111;
   localparam SRL = 4'b1000;
   localparam SRA = 4'b1001;
+  localparam LUI = 4'b1010;
   
   /* RTL */
   always @(*) begin
-    if((i_ALUOp == ALUOP_ADD) || (i_ALUOp == ALUOP_DONT_CARE))
+    if(i_ALUOp == ALUOP_ADD)
       o_ALU_operation = ADD;
+    else if(i_ALUOp == ALUOP_LIU)
+      o_ALU_operation = LUI;
     else
       case(i_funct3)
         F3_AND:

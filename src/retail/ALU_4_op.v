@@ -1,6 +1,6 @@
 /* 
-* Arithmetic-Logic Unit that performs 10 elemental operations:
-*   AND, OR, ADD, SUB, SLL, SLT, SLTU, XOR, SRL, and SRA.
+* Arithmetic-Logic Unit that performs 11 elemental operations:
+*   AND, OR, ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, and LUI.
 * Operation codes are hardcoded, and are 4-bit long.
 * Instructions LW and SW indirectly uses ADD on the ALU.
 * Operates over N-bits.
@@ -33,6 +33,7 @@ module ALU_4_op
   localparam XOR = 4'b0111;
   localparam SRL = 4'b1000;
   localparam SRA = 4'b1001;
+  localparam LUI = 4'b1010;
   // others
   localparam NULL_WORD = {NB_WORD{1'b0}};
   localparam LOW = NULL_WORD;
@@ -66,6 +67,9 @@ module ALU_4_op
       SRA:
         // sign casting is needed
         o_result = $signed(i_data_a) >>> i_data_b[4:0];
+      LUI:
+        // simply bypasses the second operand
+        o_result = i_data_b;  
       default:
         // on unknown opcode, this is the default value
         o_result = NULL_WORD;

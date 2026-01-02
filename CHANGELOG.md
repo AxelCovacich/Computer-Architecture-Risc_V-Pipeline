@@ -6,7 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.12.0-alpha.5] - 2026-01-02
+## [3.12.0-alpha.7] - 2026-01-02
+
+### Added
+
+- Implemented new instruction: LUI.
+
+
+## [3.12.0-alpha.6] - 2026-01-02
 
 ### Added
 
