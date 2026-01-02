@@ -49,19 +49,21 @@ module top_layer
   
   /* BODY */
   /* CONSTANTS */
-  // fw related muxes control possible values (works for stages ID and EX)
+  /* fw related muxes control possible values (works for stages ID and EX) */
   localparam FW_NULL = 2'b00;
   localparam FW_EX_MEM = 2'b10;
   localparam FW_MEM_WB = 2'b01;
-  // PCSrc control signal possible values
+  /* PCSrc possible values */
   localparam PCSRC_NORMAL = 2'b00;
-  localparam PCSRC_BRANCH = 2'b10;
+  // relative to PC "current value" (BEQ, BNE, and JAL)
+  localparam PCSRC_RELATIVE = 2'b10;
+  // from the unconditional jump JALR
   localparam PCSRC_UJUMP = 2'b11;
-  // ALUSrc control signal possible values
+  /* ALUSrc control signal possible values */
   localparam ALUSRC_REG = 2'b00;
   localparam ALUSRC_IMM = 2'b01;
   localparam ALUSRC_PC = 2'b10;
-  // others
+  /* others */
   localparam NULL_CTRL = {NB_PERSISTED_CTRL_SIGNALS{1'b0}};
   
   /* internal wires */
@@ -70,7 +72,7 @@ module top_layer
   /* IF related */
   // pc related
   reg [NB_WORD-1:0] r_pc_d;
-  wire [NB_WORD-1:0] w_pc_q, w_adder_4_o, w_adder_b_o;
+  wire [NB_WORD-1:0] w_pc_q, w_adder_4_o, w_adder_r_o;
   wire w_pc_rst;
   // instr_ram related
   wire w_we_im, w_instr_load;
@@ -85,7 +87,7 @@ module top_layer
   wire w_halt_rst, w_if_id_flush_halt, w_halt_left;
   // control related
   wire w_MemRead, w_MemtoReg, w_MemWrite, w_RegWrite, w_Halt, w_MemRead_id,
-    w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id;
+    w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id, w_uses_rs1, w_uses_rs2;
   wire [NB_ALU_CS-1:0] w_ALUSrc, w_ALUSrc_id, w_ALUOp, w_ALUOp_id;
   wire [NB_PCSRC-1:0] w_PCSrc;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
@@ -108,9 +110,8 @@ module top_layer
   wire [NB_FUNCT3-1:0] w_funct3_id_ex;
   wire [NB_FIELDS-1:0] w_rs1_id_ex, w_rs2_id_ex, w_rd_id_ex;
   // alu related
-  reg [NB_WORD-1:0] r_mux4_o;
   wire [NB_ALU_OPCODE-1:0] w_ALU_operation;
-  reg [NB_WORD-1:0] r_wd_dm, r_ALU_operand_2;
+  reg [NB_WORD-1:0] r_mux4_o, r_wd_dm, r_ALU_operand_2;
   wire [NB_WORD-1:0] w_ALU_operand_1, w_ARes;
   // forwarding related
   wire [NB_FW-1:0] w_fw_0, w_fw_1, w_fw_2, w_fw_3;
@@ -144,8 +145,8 @@ module top_layer
     case(w_PCSrc)
       PCSRC_NORMAL:
         r_pc_d = w_adder_4_o;
-      PCSRC_BRANCH:
-        r_pc_d = w_adder_b_o;
+      PCSRC_RELATIVE:
+        r_pc_d = w_adder_r_o;
       PCSRC_UJUMP:
         r_pc_d = w_adder_j_o;
       // currently, shall never reach next state
@@ -204,6 +205,8 @@ module top_layer
     .i_rs1_if_id(w_instr_if_id[19:15]),
     .i_rs2_if_id(w_instr_if_id[24:20]),
     .i_rd_id_ex(w_rd_id_ex),
+    .i_uses_rs1(w_uses_rs1),
+    .i_uses_rs2(w_uses_rs2),
     .o_pc_write(w_PCWrite),
     .o_if_id_write(w_if_id_write),
     .o_id_ex_bubble(w_id_ex_bubble),
@@ -233,6 +236,8 @@ module top_layer
     .o_MemRead(w_MemRead),
     .o_MemWrite(w_MemWrite),
     .o_Halt(w_Halt),
+    .o_uses_rs1(w_uses_rs1),
+    .o_uses_rs2(w_uses_rs2),
     .o_PCSrc(w_PCSrc),
     .o_ALUSrc(w_ALUSrc),
     .o_ALUOp(w_ALUOp)
@@ -297,10 +302,10 @@ module top_layer
   assign w_take_branch = w_instr_if_id[12] ?
     |(r_mux2_o ^ r_mux3_o) : ~(|(r_mux2_o ^ r_mux3_o));
   
-  adder adder_b (
+  adder adder_r (
     .i_operand1(w_pc_if_id),
     .i_operand2(w_imm),
-    .o_sum(w_adder_b_o)
+    .o_sum(w_adder_r_o)
   );
   
   // jumping logic

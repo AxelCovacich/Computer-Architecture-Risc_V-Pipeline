@@ -21,6 +21,7 @@ module control
     input wire [NB_OPCODE-1:0] i_opcode,
     input wire i_take_branch,
     output reg o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Halt,
+      o_uses_rs1, o_uses_rs2,
     output reg [NB_SRC_ALUOP-1:0] o_PCSrc, o_ALUSrc, o_ALUOp
   );
   
@@ -51,7 +52,9 @@ module control
   localparam ALUOP_I_DECODE = 2'b11;
   /* o_PCSrc possible values */
   localparam PCSRC_NORMAL = 2'b00;
-  localparam PCSRC_BRANCH = 2'b10;
+  // relative to PC "current value" (BEQ, BNE, and JAL)
+  localparam PCSRC_RELATIVE = 2'b10;
+  // from the unconditional jump JALR
   localparam PCSRC_UJUMP = 2'b11;
   /* o_ALUSrc possible values */
   localparam ALUSRC_REG = 2'b00;
@@ -74,6 +77,8 @@ module control
           o_PCSrc = PCSRC_NORMAL;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = LOW;
         end
       SW:
         begin
@@ -85,6 +90,8 @@ module control
           o_PCSrc = PCSRC_NORMAL;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = HIGH;
         end
       B_TYPE:
         begin
@@ -94,11 +101,13 @@ module control
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = i_take_branch ? PCSRC_BRANCH : PCSRC_NORMAL;
+          o_PCSrc = i_take_branch ? PCSRC_RELATIVE : PCSRC_NORMAL;
           o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW;
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = HIGH;
         end
-      JAL, JALR:
+      JALR:
         begin
           o_ALUSrc = ALUSRC_PC;
           o_MemtoReg = LOW;
@@ -108,7 +117,22 @@ module control
           o_PCSrc = PCSRC_UJUMP;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = LOW;
         end
+      JAL:
+        begin
+          o_ALUSrc = ALUSRC_PC;
+          o_MemtoReg = LOW;
+          o_RegWrite = HIGH;
+          o_MemRead = LOW;
+          o_MemWrite = LOW;
+          o_PCSrc = PCSRC_RELATIVE;
+          o_ALUOp = ALUOP_ADD;
+          o_Halt = LOW;
+          o_uses_rs1 = LOW;
+          o_uses_rs2 = LOW;
+        end  
       R_TYPE:
         begin
           o_ALUSrc = ALUSRC_REG;
@@ -120,6 +144,8 @@ module control
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = HIGH;
         end
       AL_IMM:
         begin
@@ -132,6 +158,8 @@ module control
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_I_DECODE;
           o_Halt = LOW; 
+          o_uses_rs1 = HIGH;
+          o_uses_rs2 = LOW;
         end
       HALT:
         begin
@@ -144,6 +172,8 @@ module control
           o_PCSrc = PCSRC_NORMAL;
           o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = HIGH;
+          o_uses_rs1 = LOW;
+          o_uses_rs2 = LOW;
         end
       NOP:
         begin
@@ -156,6 +186,8 @@ module control
           o_PCSrc = PCSRC_NORMAL;
           o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW; 
+          o_uses_rs1 = LOW;
+          o_uses_rs2 = LOW;
         end
       // any unknown or non supported instruction falls here
       default:
@@ -169,6 +201,8 @@ module control
           o_PCSrc = PCSRC_NORMAL;
           o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW; 
+          o_uses_rs1 = LOW;
+          o_uses_rs2 = LOW;
         end
     endcase
   end
