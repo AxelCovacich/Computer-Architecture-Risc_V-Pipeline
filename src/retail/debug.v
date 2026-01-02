@@ -13,8 +13,8 @@ module debug
     parameter NB_WORD = 32,
     // number of bits of the register file address to operate with by default
     parameter NB_REGS_ADDR = 5,
-    // number of bits of the ALUOp control signal
-    parameter NB_ALUOP = 2,
+    // number of bits of the ALU control signals ALUOp and ALUSrc
+    parameter NB_ALU_CS = 2,
     // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
     // number of bits for the rs1, rs2, and rd instruction fields
@@ -45,38 +45,30 @@ module debug
     input wire [NB_WORD-1:0] i_pc_q,
     /* ID */
     /* if_id_register */
-    input wire [NB_WORD-1:0] i_pc_if_id,
-    input wire [NB_WORD-1:0] i_instr_if_id,
+    input wire [NB_WORD-1:0] i_pc_if_id, i_instr_if_id,
     /* registers */
     // debugging read data
     input wire [NB_WORD-1:0] i_rdata_d,
     /* EX */
     /* id_ex_register */
     // control signals
-    input wire i_RegWrite_id_ex,
-    input wire i_MemtoReg_id_ex,
-    input wire i_MemRead_id_ex,
-    input wire i_MemWrite_id_ex,
-    input wire i_ALUSrc_id_ex,
-    input wire [NB_ALUOP-1:0] i_ALUOp_id_ex,
+    input wire i_RegWrite_id_ex, i_MemtoReg_id_ex, i_MemRead_id_ex,
+      i_MemWrite_id_ex,
+    input wire [NB_ALU_CS-1:0] i_ALUSrc_id_ex, i_ALUOp_id_ex,
+    input wire [NB_WORD-1:0] i_pc_id_ex,
     // from register file
-    input wire [NB_WORD-1:0] i_rdata_1_id_ex,
-    input wire [NB_WORD-1:0] i_rdata_2_id_ex,
+    input wire [NB_WORD-1:0] i_rdata_1_id_ex, i_rdata_2_id_ex,
     // from immediate generator
     input wire [NB_WORD-1:0] i_imm_id_ex,
     // instruction fields
     input wire [NB_FUNCT3-1:0] i_funct3_id_ex,
     input wire i_funct7_5_id_ex,
-    input wire [NB_FIELDS-1:0] i_rs1_id_ex,
-    input wire [NB_FIELDS-1:0] i_rs2_id_ex,
-    input wire [NB_FIELDS-1:0] i_rd_id_ex,
+    input wire [NB_FIELDS-1:0] i_rs1_id_ex, i_rs2_id_ex, i_rd_id_ex,
     /* MEM */
     /* ex_mem_register */
     // control signals
-    input wire i_RegWrite_ex_mem,
-    input wire i_MemtoReg_ex_mem,
-    input wire i_MemRead_ex_mem,
-    input wire i_MemWrite_ex_mem,
+    input wire i_RegWrite_ex_mem, i_MemtoReg_ex_mem, i_MemRead_ex_mem,
+      i_MemWrite_ex_mem,
     // ALU result
     input wire [NB_WORD-1:0] i_ARes_ex_mem,
     // write data, data memory
@@ -89,8 +81,7 @@ module debug
     /* WB */
     /* mem_wb_register */
     // control signals
-    input wire i_RegWrite_mem_wb,
-    input wire i_MemtoReg_mem_wb,
+    input wire i_RegWrite_mem_wb, i_MemtoReg_mem_wb,
     // rd field of the instruction
     input wire [NB_FIELDS-1:0] i_rd_mem_wb,
     // data memory read data
@@ -124,7 +115,7 @@ module debug
   // d_cnt related
   localparam D_CNT_RST_V = {NB_D_CNT{1'b0}};
   // non inclusive upper d_cnt bound for TAPPING_S
-  localparam NIU_D_CNT_BND_TAPPING = 9'd48;
+  localparam NIU_D_CNT_BND_TAPPING = 9'd52;
   // non inclusive upper d_cnt bound for REGISTERS_S
   localparam NIU_D_CNT_BND_REGISTERS = 9'd128;
   // non inclusive upper d_cnt bound for DMEM_S
@@ -174,53 +165,58 @@ module debug
                 10: o_tx_data <= i_instr_if_id[BYTE2_MSB:BYTE2_LSB];
                 11: o_tx_data <= i_instr_if_id[BYTE3_MSB:BYTE3_LSB];
                 // EX
-                12: o_tx_data <= {1'b0, i_ALUOp_id_ex, i_ALUSrc_id_ex,
+                12: o_tx_data <= {i_ALUOp_id_ex, i_ALUSrc_id_ex,
                   i_MemWrite_id_ex, i_MemRead_id_ex, i_MemtoReg_id_ex,
                   i_RegWrite_id_ex};
-                13: o_tx_data <= i_rdata_1_id_ex[BYTE0_MSB:BYTE0_LSB];
-                14: o_tx_data <= i_rdata_1_id_ex[BYTE1_MSB:BYTE1_LSB];
-                15: o_tx_data <= i_rdata_1_id_ex[BYTE2_MSB:BYTE2_LSB];
-                16: o_tx_data <= i_rdata_1_id_ex[BYTE3_MSB:BYTE3_LSB];
-                17: o_tx_data <= i_rdata_2_id_ex[BYTE0_MSB:BYTE0_LSB];
-                18: o_tx_data <= i_rdata_2_id_ex[BYTE1_MSB:BYTE1_LSB];
-                19: o_tx_data <= i_rdata_2_id_ex[BYTE2_MSB:BYTE2_LSB];
-                20: o_tx_data <= i_rdata_2_id_ex[BYTE3_MSB:BYTE3_LSB];
-                21: o_tx_data <= i_imm_id_ex[BYTE0_MSB:BYTE0_LSB];
-                22: o_tx_data <= i_imm_id_ex[BYTE1_MSB:BYTE1_LSB];
-                23: o_tx_data <= i_imm_id_ex[BYTE2_MSB:BYTE2_LSB];
-                24: o_tx_data <= i_imm_id_ex[BYTE3_MSB:BYTE3_LSB];
-                25: o_tx_data <= {4'b0000, i_funct7_5_id_ex, i_funct3_id_ex};
-                26: o_tx_data <= i_rs1_id_ex;
-                27: o_tx_data <= i_rs2_id_ex;
-                28: o_tx_data <= i_rd_id_ex;
+                13: o_tx_data <= i_pc_id_ex[BYTE0_MSB:BYTE0_LSB];
+                14: o_tx_data <= i_pc_id_ex[BYTE1_MSB:BYTE1_LSB];
+                15: o_tx_data <= i_pc_id_ex[BYTE2_MSB:BYTE2_LSB];
+                16: o_tx_data <= i_pc_id_ex[BYTE3_MSB:BYTE3_LSB];
+                17: o_tx_data <= i_rdata_1_id_ex[BYTE0_MSB:BYTE0_LSB];
+                18: o_tx_data <= i_rdata_1_id_ex[BYTE1_MSB:BYTE1_LSB];
+                19: o_tx_data <= i_rdata_1_id_ex[BYTE2_MSB:BYTE2_LSB];
+                20: o_tx_data <= i_rdata_1_id_ex[BYTE3_MSB:BYTE3_LSB];
+                21: o_tx_data <= i_rdata_2_id_ex[BYTE0_MSB:BYTE0_LSB];
+                22: o_tx_data <= i_rdata_2_id_ex[BYTE1_MSB:BYTE1_LSB];
+                23: o_tx_data <= i_rdata_2_id_ex[BYTE2_MSB:BYTE2_LSB];
+                24: o_tx_data <= i_rdata_2_id_ex[BYTE3_MSB:BYTE3_LSB];
+                25: o_tx_data <= i_imm_id_ex[BYTE0_MSB:BYTE0_LSB];
+                26: o_tx_data <= i_imm_id_ex[BYTE1_MSB:BYTE1_LSB];
+                27: o_tx_data <= i_imm_id_ex[BYTE2_MSB:BYTE2_LSB];
+                28: o_tx_data <= i_imm_id_ex[BYTE3_MSB:BYTE3_LSB];
+                29: o_tx_data <= {4'b0000, i_funct7_5_id_ex, i_funct3_id_ex};
+                30: o_tx_data <= i_rs1_id_ex;
+                31: o_tx_data <= i_rs2_id_ex;
+                32: o_tx_data <= i_rd_id_ex;
                 // MEM
-                29: o_tx_data <= {4'b0000, i_MemWrite_ex_mem, i_MemRead_ex_mem,
+                33: o_tx_data <= {4'b0000, i_MemWrite_ex_mem, i_MemRead_ex_mem,
                   i_MemtoReg_ex_mem, i_RegWrite_ex_mem};
-                30: o_tx_data <= i_ARes_ex_mem[BYTE0_MSB:BYTE0_LSB];
-                31: o_tx_data <= i_ARes_ex_mem[BYTE1_MSB:BYTE1_LSB];
-                32: o_tx_data <= i_ARes_ex_mem[BYTE2_MSB:BYTE2_LSB];
-                33: o_tx_data <= i_ARes_ex_mem[BYTE3_MSB:BYTE3_LSB];
-                34: o_tx_data <= i_wd_dm_ex_mem[BYTE0_MSB:BYTE0_LSB];
-                35: o_tx_data <= i_wd_dm_ex_mem[BYTE1_MSB:BYTE1_LSB];
-                36: o_tx_data <= i_wd_dm_ex_mem[BYTE2_MSB:BYTE2_LSB];
-                37: o_tx_data <= i_wd_dm_ex_mem[BYTE3_MSB:BYTE3_LSB];
-                38: o_tx_data <= i_rd_ex_mem;
+                34: o_tx_data <= i_ARes_ex_mem[BYTE0_MSB:BYTE0_LSB];
+                35: o_tx_data <= i_ARes_ex_mem[BYTE1_MSB:BYTE1_LSB];
+                36: o_tx_data <= i_ARes_ex_mem[BYTE2_MSB:BYTE2_LSB];
+                37: o_tx_data <= i_ARes_ex_mem[BYTE3_MSB:BYTE3_LSB];
+                38: o_tx_data <= i_wd_dm_ex_mem[BYTE0_MSB:BYTE0_LSB];
+                39: o_tx_data <= i_wd_dm_ex_mem[BYTE1_MSB:BYTE1_LSB];
+                40: o_tx_data <= i_wd_dm_ex_mem[BYTE2_MSB:BYTE2_LSB];
+                41: o_tx_data <= i_wd_dm_ex_mem[BYTE3_MSB:BYTE3_LSB];
+                42: o_tx_data <= i_rd_ex_mem;
                 // WB
-                39: o_tx_data <= {1'b0, i_rd_mem_wb, i_MemtoReg_mem_wb,
+                43: o_tx_data <= {1'b0, i_rd_mem_wb, i_MemtoReg_mem_wb,
                   i_RegWrite_mem_wb};
-                40: o_tx_data <= i_dm_rd_mem_wb[BYTE0_MSB:BYTE0_LSB];
-                41: o_tx_data <= i_dm_rd_mem_wb[BYTE1_MSB:BYTE1_LSB];
-                42: o_tx_data <= i_dm_rd_mem_wb[BYTE2_MSB:BYTE2_LSB];
-                43: o_tx_data <= i_dm_rd_mem_wb[BYTE3_MSB:BYTE3_LSB];
-                44: o_tx_data <= i_ARes_mem_wb[BYTE0_MSB:BYTE0_LSB];
-                45: o_tx_data <= i_ARes_mem_wb[BYTE1_MSB:BYTE1_LSB];
-                46: o_tx_data <= i_ARes_mem_wb[BYTE2_MSB:BYTE2_LSB];
-                47: o_tx_data <= i_ARes_mem_wb[BYTE3_MSB:BYTE3_LSB];
+                44: o_tx_data <= i_dm_rd_mem_wb[BYTE0_MSB:BYTE0_LSB];
+                45: o_tx_data <= i_dm_rd_mem_wb[BYTE1_MSB:BYTE1_LSB];
+                46: o_tx_data <= i_dm_rd_mem_wb[BYTE2_MSB:BYTE2_LSB];
+                47: o_tx_data <= i_dm_rd_mem_wb[BYTE3_MSB:BYTE3_LSB];
+                48: o_tx_data <= i_ARes_mem_wb[BYTE0_MSB:BYTE0_LSB];
+                49: o_tx_data <= i_ARes_mem_wb[BYTE1_MSB:BYTE1_LSB];
+                50: o_tx_data <= i_ARes_mem_wb[BYTE2_MSB:BYTE2_LSB];
+                51: o_tx_data <= i_ARes_mem_wb[BYTE3_MSB:BYTE3_LSB];
               endcase
               // possible state switching
               if(o_d_cnt == NIU_D_CNT_BND_TAPPING) begin
                 state <= REGISTERS_S;
-                o_d_cnt <= D_CNT_RST_V;
+                // register x0 mustn't be sent as it's hardcoded to 0, skip it
+                o_d_cnt <= 9'd4;
               end else begin
                 o_tx_start <= HIGH;
                 awaiting_tx_triggered <= HIGH;

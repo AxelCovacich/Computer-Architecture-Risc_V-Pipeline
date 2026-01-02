@@ -7,16 +7,16 @@
 *   - Data hazard with x5: `LW x5, 0(x2); ADD x1, x5, x6`. Solo stall.
 *   - Data hazard with x5: `ADD x5, x2, x3; BEQ x5, x4, label`. Solo stall.
 *   - Data hazard with x5: `LW x5, 0(x2); BEQ x5, x4, label`. Two stalls.
-* NOTE: The parameter is accessory to the code, do not overwrite it
+* NOTE: The parameters are accessory to the code, do not overwrite them
 *  on instantiation.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
 */
 module hazard_detection
   /* MODULE PARAMETERS */
   #(
     // number of bits for the rs1, rs2, and rd instruction fields
-    parameter NB_FIELDS = 5
+    parameter NB_FIELDS = 5,
+    // number of bits of the PCSrc control signal
+    parameter NB_PCSRC = 2
   )
   /* MODULE I/O PORT DECLARATION */
   (
@@ -25,13 +25,18 @@ module hazard_detection
      output reg o_pc_write, o_if_id_write, o_id_ex_bubble,
      // ALU related
      input wire i_MemRead_id_ex,
-     // branching related
+     // jumping (conditional or unconditional) related
      input wire [NB_FIELDS-1:0] i_rd_ex_mem,
-     input wire i_Branch_id, i_RegWrite_id_ex, i_MemRead_ex_mem
+     input wire i_RegWrite_id_ex, i_MemRead_ex_mem,
+     input wire [NB_PCSRC-1:0] i_PCSrc
   );
   
   /* BODY */
   /* CONSTANTS */
+  // i_PCSrc possible values
+  localparam PCSRC_NORMAL = 2'b00;
+  localparam PCSRC_BRANCH = 2'b10;
+  localparam PCSRC_UJUMP = 2'b11;
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
@@ -41,27 +46,33 @@ module hazard_detection
   /* RTL */
   always @(*) begin
     /* 
-    * There are 3 main conditions that introduces a bubble, they are separated
+    * There are 3 main scenarios that introduces a bubble, they are separated
     *  by the outter ORs (||):
     *   - ALU related situation is treated first. This solo case happens when
     *  there's a data hazard of the kind: `LW x5, 0(x2); ADD x1, x5, x6`.
-    *   - branching related situation is treated for the rest of the global
+    *   - jumping related situation is treated for the rest of the global
     *  condition, embracing the 2 last outter ORs (||):
     *     - a solo stall: happens when there's a data hazard of the kind:
     *    `ADD x5, x2, x3; BEQ x5, x4, label`. This needs a solo stall, as the
     *    needed data has to be stable on register EX/MEM, to be forwarded to ID
-    *    for branching related calculations.
+    *    for jumping related calculations.
     *     - a second stall: happens when there's a data hazard of the kind:
     *    `LW x5, 0(x2); BEQ x5, x4, label`. This causes a second consecutive
     *    stall, as the needed data has to be stable on register MEM/WB, to be
-    *    forwarded to ID for branching related calculations.
+    *    forwarded to ID for jumping related calculations.
+    * NOTE: rs2 isn't used for unconditional jump instructions.
     */
     if(((i_MemRead_id_ex) && (i_rd_id_ex != NULL_RD) &&
-      ((i_rd_id_ex == i_rs1_if_id) || (i_rd_id_ex == i_rs2_if_id))) ||
-      ((i_Branch_id) && (i_RegWrite_id_ex) && (i_rd_id_ex != NULL_RD) &&
-      ((i_rd_id_ex == i_rs1_if_id) || (i_rd_id_ex == i_rs2_if_id))) ||
-      ((i_Branch_id) && (i_MemRead_ex_mem) && (i_rd_ex_mem != NULL_RD) &&
-      ((i_rd_ex_mem == i_rs1_if_id) || (i_rd_ex_mem == i_rs2_if_id))))
+      ((i_rd_id_ex == i_rs1_if_id) ||
+      ((i_PCSrc == PCSRC_UJUMP) ? LOW : (i_rd_id_ex == i_rs2_if_id)))) ||
+      // scenario #2
+      ((i_PCSrc[1]) && (i_RegWrite_id_ex) && (i_rd_id_ex != NULL_RD) &&
+      ((i_rd_id_ex == i_rs1_if_id) ||
+      ((i_PCSrc == PCSRC_BRANCH) ? (i_rd_id_ex == i_rs2_if_id) : LOW))) ||
+      // scenario #3
+      ((i_PCSrc[1]) && (i_MemRead_ex_mem) && (i_rd_ex_mem != NULL_RD) &&
+      ((i_rd_ex_mem == i_rs1_if_id) ||
+      ((i_PCSrc == PCSRC_BRANCH) ? (i_rd_ex_mem == i_rs2_if_id) : LOW))))
       // introduce bubble
       begin
         o_pc_write = LOW;

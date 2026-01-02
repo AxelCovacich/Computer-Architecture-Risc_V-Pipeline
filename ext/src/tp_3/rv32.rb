@@ -34,6 +34,7 @@ class RV32
         MemWrite: nil,
         ALUSrc: nil,
         RegWrite: nil,
+        pc: nil,
         read_data_1: nil,
         read_data_2: nil,
         imm: nil,

@@ -13,11 +13,13 @@ module top_layer
     // number of bits of word to operate with by default
     parameter NB_WORD = 32,
     // number of bits of the persisted control signals, bundled
-    parameter NB_PERSISTED_CTRL_SIGNALS = 7,
+    parameter NB_PERSISTED_CTRL_SIGNALS = 8,
     // number of bits of the address inputs on registers
     parameter NB_REG_ADDR = 5,
-    // number of bits of the ALUOp control signal
-    parameter NB_ALUOP = 2,
+    // number of bits of the ALU control signals ALUOp and ALUSrc
+    parameter NB_ALU_CS = 2,
+    // number of bits of the PCSrc control signal
+    parameter NB_PCSRC = 2,
     // number of bits of the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5,
     // number of bits of the funct3 instruction field
@@ -51,6 +53,14 @@ module top_layer
   localparam FW_NULL = 2'b00;
   localparam FW_EX_MEM = 2'b10;
   localparam FW_MEM_WB = 2'b01;
+  // PCSrc control signal possible values
+  localparam PCSRC_NORMAL = 2'b00;
+  localparam PCSRC_BRANCH = 2'b10;
+  localparam PCSRC_UJUMP = 2'b11;
+  // ALUSrc control signal possible values
+  localparam ALUSRC_REG = 2'b00;
+  localparam ALUSRC_IMM = 2'b01;
+  localparam ALUSRC_PC = 2'b10;
   // others
   localparam NULL_CTRL = {NB_PERSISTED_CTRL_SIGNALS{1'b0}};
   
@@ -59,7 +69,8 @@ module top_layer
   wire w_we;
   /* IF related */
   // pc related
-  wire [NB_WORD-1:0] w_pc_d, w_pc_q, w_adder_4_o, w_adder_b_o;
+  reg [NB_WORD-1:0] r_pc_d;
+  wire [NB_WORD-1:0] w_pc_q, w_adder_4_o, w_adder_b_o;
   wire w_pc_rst;
   // instr_ram related
   wire w_we_im, w_instr_load;
@@ -73,31 +84,34 @@ module top_layer
   // halt related
   wire w_halt_rst, w_if_id_flush_halt, w_halt_left;
   // control related
-  wire w_Branch, w_MemRead, w_MemtoReg, w_MemWrite, w_ALUSrc, w_RegWrite, 
-    w_Halt, w_MemRead_id, w_MemtoReg_id, w_MemWrite_id, w_ALUSrc_id,
-    w_RegWrite_id;
-  wire [NB_ALUOP-1:0] w_ALUOp, w_ALUOp_id;   
+  wire w_MemRead, w_MemtoReg, w_MemWrite, w_RegWrite, w_Halt, w_MemRead_id,
+    w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id;
+  wire [NB_ALU_CS-1:0] w_ALUSrc, w_ALUSrc_id, w_ALUOp, w_ALUOp_id;
+  wire [NB_PCSRC-1:0] w_PCSrc;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
   // registers related
-  wire [NB_REG_ADDR-1:0] w_raddrd;
   wire [NB_WORD-1:0] w_reg_wd, w_rdata_1, w_rdata_2, w_rdata_d;
   wire w_we_r;
   // branching related
   wire w_take_branch;
   reg [NB_WORD-1:0] r_mux2_o, r_mux3_o;
+  // jumping related
+  wire [NB_WORD-1:0] w_adder_j_o_aux, w_adder_j_o;
   // imm_gen related
   wire [NB_WORD-1:0] w_imm;
   /* EX related */
-  wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_MemWrite_id_ex, w_ALUSrc_id_ex,
+  wire [NB_WORD-1:0] w_pc_id_ex;
+  wire w_MemRead_id_ex, w_MemtoReg_id_ex, w_MemWrite_id_ex,
     w_RegWrite_id_ex, w_funct7_5_id_ex;
-  wire [NB_ALUOP-1:0] w_ALUOp_id_ex;
+  wire [NB_ALU_CS-1:0] w_ALUOp_id_ex, w_ALUSrc_id_ex;
   wire [NB_WORD-1:0] w_rdata_1_id_ex, w_rdata_2_id_ex, w_imm_id_ex;
   wire [NB_FUNCT3-1:0] w_funct3_id_ex;
   wire [NB_FIELDS-1:0] w_rs1_id_ex, w_rs2_id_ex, w_rd_id_ex;
   // alu related
+  reg [NB_WORD-1:0] r_mux4_o;
   wire [NB_ALU_OPCODE-1:0] w_ALU_operation;
-  reg [NB_WORD-1:0] r_ALU_operand_1, r_wd_dm;
-  wire [NB_WORD-1:0] w_ALU_operand_2, w_ARes;
+  reg [NB_WORD-1:0] r_wd_dm, r_ALU_operand_2;
+  wire [NB_WORD-1:0] w_ALU_operand_1, w_ARes;
   // forwarding related
   wire [NB_FW-1:0] w_fw_0, w_fw_1, w_fw_2, w_fw_3;
   /* MEM related */
@@ -126,7 +140,19 @@ module top_layer
   /* modules instantiation & wiring; L-to-R and U-to-B looking at the fig. */
   /* INNATE TO THE PIPELINE MODULES AND LOGIC */
   // mux 0
-  assign w_pc_d = w_take_branch ? w_adder_b_o : w_adder_4_o;
+  always @(*) begin
+    case(w_PCSrc)
+      PCSRC_NORMAL:
+        r_pc_d = w_adder_4_o;
+      PCSRC_BRANCH:
+        r_pc_d = w_adder_b_o;
+      PCSRC_UJUMP:
+        r_pc_d = w_adder_j_o;
+      // currently, shall never reach next state
+      default:
+        r_pc_d = w_adder_4_o;
+    endcase
+  end
   
   // pc reset logic
   assign w_pc_rst = w_rst_rw_im | i_rst;
@@ -136,7 +162,7 @@ module top_layer
     .i_rst(w_pc_rst),
     .i_we(w_we),
     .i_PCWrite(w_PCWrite),
-    .i_d(w_pc_d),
+    .i_d(r_pc_d),
     .o_q(w_pc_q)
   );
   
@@ -160,7 +186,7 @@ module top_layer
   );
   
   // flushing (NOP introduction) logic
-  assign w_Flush = w_if_id_flush_halt | w_take_branch;
+  assign w_Flush = w_if_id_flush_halt | w_PCSrc[1];
   
   IF_ID_register if_id_register (
     .clk(clk),
@@ -183,9 +209,9 @@ module top_layer
     .o_id_ex_bubble(w_id_ex_bubble),
     .i_MemRead_id_ex(w_MemRead_id_ex),
     .i_rd_ex_mem(w_rd_ex_mem),
-    .i_Branch_id(w_Branch),
     .i_RegWrite_id_ex(w_RegWrite_id_ex),
-    .i_MemRead_ex_mem(w_MemRead_ex_mem)
+    .i_MemRead_ex_mem(w_MemRead_ex_mem),
+    .i_PCSrc(w_PCSrc)
   );
   
   // halt reset logic
@@ -201,14 +227,15 @@ module top_layer
   
   control control (
     .i_opcode(w_instr_if_id[6:0]),
-    .o_ALUSrc(w_ALUSrc),
+    .i_take_branch(w_take_branch),
     .o_MemtoReg(w_MemtoReg),
     .o_RegWrite(w_RegWrite),
     .o_MemRead(w_MemRead),
     .o_MemWrite(w_MemWrite),
-    .o_Branch(w_Branch),
-    .o_ALUOp(w_ALUOp),
-    .o_Halt(w_Halt)
+    .o_Halt(w_Halt),
+    .o_PCSrc(w_PCSrc),
+    .o_ALUSrc(w_ALUSrc),
+    .o_ALUOp(w_ALUOp)
   );
   
   // mux 1; pack
@@ -267,14 +294,24 @@ module top_layer
   end
   
   // branching logic
-  assign w_take_branch = w_Branch & (w_instr_if_id[12] ? |(r_mux2_o ^ r_mux3_o)
-    : ~(|(r_mux2_o ^ r_mux3_o)));
+  assign w_take_branch = w_instr_if_id[12] ?
+    |(r_mux2_o ^ r_mux3_o) : ~(|(r_mux2_o ^ r_mux3_o));
   
   adder adder_b (
     .i_operand1(w_pc_if_id),
     .i_operand2(w_imm),
     .o_sum(w_adder_b_o)
   );
+  
+  // jumping logic
+  adder adder_j (
+    .i_operand1(r_mux2_o),
+    .i_operand2(w_imm),
+    .o_sum(w_adder_j_o_aux)
+  );
+  
+  // to commit to RV32 standards, addressing is per halfword guaranteed
+  assign w_adder_j_o = w_adder_j_o_aux & 32'hFFFFFFFE; 
   
   imm_gen imm_gen (
     .i_instr(w_instr_if_id),
@@ -297,6 +334,8 @@ module top_layer
     .o_ALUSrc_q(w_ALUSrc_id_ex),
     .i_ALUOp_d(w_ALUOp_id),
     .o_ALUOp_q(w_ALUOp_id_ex),
+    .i_pc_d(w_pc_if_id),
+    .o_pc_q(w_pc_id_ex),
     .i_read_data_1_d(w_rdata_1),
     .o_read_data_1_q(w_rdata_1_id_ex),
     .i_read_data_2_d(w_rdata_2),
@@ -319,16 +358,19 @@ module top_layer
   always @(*) begin
     case(w_fw_2)
       FW_NULL:
-        r_ALU_operand_1 = w_rdata_1_id_ex;
+        r_mux4_o = w_rdata_1_id_ex;
       FW_MEM_WB:
-        r_ALU_operand_1 = w_reg_wd;
+        r_mux4_o = w_reg_wd;
       FW_EX_MEM:
-        r_ALU_operand_1 = w_ARes_ex_mem;
+        r_mux4_o = w_ARes_ex_mem;
       // currently, shall never reach next state
       default:
-        r_ALU_operand_1 = w_rdata_1_id_ex;
+        r_mux4_o = w_rdata_1_id_ex;
     endcase
   end
+  
+  // mux 10
+  assign w_ALU_operand_1 = w_ALUSrc_id_ex[1] ? w_pc_id_ex : r_mux4_o; 
   
   // mux 5
   always @(*) begin
@@ -346,11 +388,24 @@ module top_layer
   end
   
   // mux 6
-  assign w_ALU_operand_2 = w_ALUSrc_id_ex ? w_imm_id_ex : r_wd_dm;
+  always @(*) begin
+    case(w_ALUSrc_id_ex)
+      ALUSRC_REG:
+        r_ALU_operand_2 = r_wd_dm;
+      ALUSRC_IMM:
+        r_ALU_operand_2 = w_imm_id_ex;
+      ALUSRC_PC:
+        // for next instr addr calculus
+        r_ALU_operand_2 = 32'd4;
+      // currently, shall never reach next state
+      default:
+        r_ALU_operand_2 = r_wd_dm;
+    endcase
+  end
   
   ALU_4_op alu (
-    .i_data_a(r_ALU_operand_1),
-    .i_data_b(w_ALU_operand_2),
+    .i_data_a(w_ALU_operand_1),
+    .i_data_b(r_ALU_operand_2),
     .i_opcode(w_ALU_operation),
     .o_result(w_ARes)
   );
@@ -481,6 +536,7 @@ module top_layer
     .i_MemWrite_id_ex(w_MemWrite_id_ex),
     .i_ALUSrc_id_ex(w_ALUSrc_id_ex),
     .i_ALUOp_id_ex(w_ALUOp_id_ex),
+    .i_pc_id_ex(w_pc_id_ex),
     .i_rdata_1_id_ex(w_rdata_1_id_ex),
     .i_rdata_2_id_ex(w_rdata_2_id_ex),
     .i_imm_id_ex(w_imm_id_ex),

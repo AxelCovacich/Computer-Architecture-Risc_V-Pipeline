@@ -20,7 +20,7 @@ class Artix7UART
   # number of bytes per word
   N_BYTES_PER_WORD = 4
   # others
-  DEBUGGING_BYTES_TO_RCV = 428
+  DEBUGGING_BYTES_TO_RCV = 432
   BIT_MASKS = [1, 2, 4, 8, 16, 32, 64, 128].freeze
   
   # @param rv32 [RV32]
@@ -110,46 +110,48 @@ class Artix7UART
     ub = @rx_frame[12]
     stage[:MemRead] = (ub & BIT_MASKS[2]) != 0 ? HIGH : LOW
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
-    # bits 5, and 6 used for ALUOp
-    stage[:ALUOp] = (ub & 0b01100000) >> 5
+    # bits 6, and 7 used for ALUOp
+    stage[:ALUOp] = (ub & 0b11000000) >> 6
     stage[:MemWrite] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
-    stage[:ALUSrc] = (ub & BIT_MASKS[4]) != 0 ? HIGH : LOW
+    # bits 4, and 5 used for ALUSrc
+    stage[:ALUSrc] = (ub & 0b00110000) >> 4
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
-    stage[:read_data_1] = dw.call(@rx_frame[13..16])
-    stage[:read_data_2] = dw.call(@rx_frame[17..20])
-    stage[:imm] = dw.call(@rx_frame[21..24])
-    ub = @rx_frame[25]
+    stage[:pc] = dw.call(@rx_frame[13..16])
+    stage[:read_data_1] = dw.call(@rx_frame[17..20])
+    stage[:read_data_2] = dw.call(@rx_frame[21..24])
+    stage[:imm] = dw.call(@rx_frame[25..28])
+    ub = @rx_frame[29]
     # bits 0, 1, and 2 used for funct3
     stage[:funct3] = (ub & 0b00000111)
     stage[:funct7_5] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
-    stage[:rs1] = @rx_frame[26]
-    stage[:rs2] = @rx_frame[27]
-    stage[:rd] = @rx_frame[28]
+    stage[:rs1] = @rx_frame[30]
+    stage[:rs2] = @rx_frame[31]
+    stage[:rd] = @rx_frame[32]
     # MEM
     stage = stages[:mem]
-    ub = @rx_frame[29]
+    ub = @rx_frame[33]
     stage[:MemRead] = (ub & BIT_MASKS[2]) != 0 ? HIGH : LOW
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
     stage[:MemWrite] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
-    stage[:ALU_res] = dw.call(@rx_frame[30..33])
-    stage[:wd_dm] = dw.call(@rx_frame[34..37])
-    stage[:rd] = @rx_frame[38]
+    stage[:ALU_res] = dw.call(@rx_frame[34..37])
+    stage[:wd_dm] = dw.call(@rx_frame[38..41])
+    stage[:rd] = @rx_frame[42]
     # WB
     stage = stages[:wb]
-    ub = @rx_frame[39]
+    ub = @rx_frame[43]
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
     # bits 2, 3, 4, 5 and 6 used for rd
     stage[:rd] = (ub & 0b01111100) >> 2
-    stage[:dm_rd] = dw.call(@rx_frame[40..43])
-    stage[:ALU_res] = dw.call(@rx_frame[44..47])
+    stage[:dm_rd] = dw.call(@rx_frame[44..47])
+    stage[:ALU_res] = dw.call(@rx_frame[48..51])
     # registers
-    @rx_frame[48..171].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
+    @rx_frame[52..175].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
       @rv32.registers[index + 1] = dw.call(bytes_tuple)
     end
     # data memory
-    @rx_frame[172...DEBUGGING_BYTES_TO_RCV].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
+    @rx_frame[176...DEBUGGING_BYTES_TO_RCV].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
       @rv32.d_mem[index] = dw.call(bytes_tuple)
     end
     # cleaning

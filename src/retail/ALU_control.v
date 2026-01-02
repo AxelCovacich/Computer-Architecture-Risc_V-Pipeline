@@ -6,6 +6,8 @@
 *  fields respectively.
 * The name of some ports don't try to fit onto Verilog convention, but follow
 *  the names given for them on the reference book.
+* NOTE: The parameters are accessory to the code, do not overwrite them
+*  on instantiation.
 */
 module ALU_control
   /* MODULE PARAMETERS */
@@ -30,15 +32,13 @@ module ALU_control
   /* BODY */
   /* CONSTANTS */
   /* 
-  * i_ALUOp possible values (aka kind of instr being processed).
-  * "DECODE" means that the i_ALUOp still doesn't defined the exact ALU
-  * operation to use, and needs further decoding. It falls under that treatment
-  * too ("R_DECODE" specifically), those instructions that don't care about the
-  * ALU processing, such as HALT, NOP, BEQ, and so on.
+  * i_ALUOp possible values. "DECODE" means that the i_ALUOp still doesn't
+  * defined the exact ALU operation to use, and needs further decoding.
   */
-  localparam ALUOP_R_DECODE = 2'b00;
-  localparam ALUOP_LW_SW = 2'b01;
-  localparam ALUOP_I_DECODE = 2'b10;
+  localparam ALUOP_DONT_CARE = 2'b00;
+  localparam ALUOP_ADD = 2'b01;
+  localparam ALUOP_R_DECODE = 2'b10;
+  localparam ALUOP_I_DECODE = 2'b11;
   // i_funct3 field values for the R-Type instrs
   localparam F3_AND = 3'b111;
   localparam F3_OR = 3'b110;
@@ -61,12 +61,10 @@ module ALU_control
   localparam SRA = 4'b1001;
   
   /* RTL */
-  // will be refactored on next versions
   always @(*) begin
-    if(i_ALUOp == ALUOP_LW_SW)
+    if((i_ALUOp == ALUOP_ADD) || (i_ALUOp == ALUOP_DONT_CARE))
       o_ALU_operation = ADD;
     else
-      // "don't care" instructions fall here too
       case(i_funct3)
         F3_AND:
           o_ALU_operation = AND;
@@ -76,6 +74,7 @@ module ALU_control
           if(i_ALUOp == ALUOP_I_DECODE)
             o_ALU_operation = ADD;
           else
+            // ALUOP_R_DECODE
             o_ALU_operation = i_funct7_5 ? SUB : ADD;  
         F3_SLL:
           o_ALU_operation = SLL;

@@ -13,15 +13,15 @@ module control
   #(
     // number of bits of the instr opcode
     parameter NB_OPCODE = 7,
-    // number of bits of the ALUOp control signal
-    parameter NB_ALUOP = 2
+    // number of bits of the PCSrc, ALUSrc, and ALUOp control signal
+    parameter NB_SRC_ALUOP = 2
   )
   /* MODULE I/O PORT DECLARATION */
   (
     input wire [NB_OPCODE-1:0] i_opcode,
-    output reg o_ALUSrc, o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite,
-      o_Branch, o_Halt,
-    output reg [NB_ALUOP-1:0] o_ALUOp
+    input wire i_take_branch,
+    output reg o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Halt,
+    output reg [NB_SRC_ALUOP-1:0] o_PCSrc, o_ALUSrc, o_ALUOp
   );
   
   /* BODY */
@@ -38,17 +38,26 @@ module control
   localparam NOP = 7'b0101011;
   // arithmetic-logic instrs with immediate
   localparam AL_IMM = 7'b0010011;
+  // unconditional jumping instructions
+  localparam JALR = 7'b1100111;
+  localparam JAL = 7'b1101111;
   /* 
-  * o_ALUOp possible values (aka kind of instr being processed).
-  * "DECODE" means that the o_ALUOp still doesn't defined the exact ALU
-  * operation to use, and needs further decoding. It falls under that treatment
-  * too ("R_DECODE" specifically), those instructions that don't care about the
-  * ALU processing, such as HALT, NOP, BEQ, and so on.
+  * o_ALUOp possible values. "DECODE" means that the o_ALUOp still doesn't
+  * defined the exact ALU operation to use, and needs further decoding.
   */
-  localparam ALUOP_R_DECODE = 2'b00;
-  localparam ALUOP_LW_SW = 2'b01;
-  localparam ALUOP_I_DECODE = 2'b10;
-  // aux single bit flags
+  localparam ALUOP_DONT_CARE = 2'b00;
+  localparam ALUOP_ADD = 2'b01;
+  localparam ALUOP_R_DECODE = 2'b10;
+  localparam ALUOP_I_DECODE = 2'b11;
+  /* o_PCSrc possible values */
+  localparam PCSRC_NORMAL = 2'b00;
+  localparam PCSRC_BRANCH = 2'b10;
+  localparam PCSRC_UJUMP = 2'b11;
+  /* o_ALUSrc possible values */
+  localparam ALUSRC_REG = 2'b00;
+  localparam ALUSRC_IMM = 2'b01;
+  localparam ALUSRC_PC = 2'b10;
+  /* aux single bit flags */
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
   
@@ -57,97 +66,108 @@ module control
     case(i_opcode)
       LW:
         begin
-          o_ALUSrc = HIGH; 
+          o_ALUSrc = ALUSRC_IMM; 
           o_MemtoReg = HIGH;
           o_RegWrite = HIGH;
           o_MemRead = HIGH;
           o_MemWrite = LOW;
-          o_Branch = LOW;
-          o_ALUOp = ALUOP_LW_SW;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
         end
       SW:
         begin
-          o_ALUSrc = HIGH;
+          o_ALUSrc = ALUSRC_IMM;
           o_MemtoReg = LOW;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = HIGH;
-          o_Branch = LOW;
-          o_ALUOp = ALUOP_LW_SW;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
         end
       B_TYPE:
         begin
-          o_ALUSrc = LOW;
+          // a "don't care" case
+          o_ALUSrc = ALUSRC_REG;
           o_MemtoReg = LOW;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = HIGH;
-          // a "don't care" case, as branching is resolved in ID (not at EX)
-          o_ALUOp = ALUOP_R_DECODE;
+          o_PCSrc = i_take_branch ? PCSRC_BRANCH : PCSRC_NORMAL;
+          o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW;
         end
-      R_TYPE:
+      JAL, JALR:
         begin
-          o_ALUSrc = LOW;
+          o_ALUSrc = ALUSRC_PC;
           o_MemtoReg = LOW;
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = LOW;
+          o_PCSrc = PCSRC_UJUMP;
+          o_ALUOp = ALUOP_ADD;
+          o_Halt = LOW;
+        end
+      R_TYPE:
+        begin
+          o_ALUSrc = ALUSRC_REG;
+          o_MemtoReg = LOW;
+          o_RegWrite = HIGH;
+          o_MemRead = LOW;
+          o_MemWrite = LOW;
+          o_PCSrc = PCSRC_NORMAL;
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
         end
       AL_IMM:
         begin
-          o_ALUSrc = HIGH;
+          o_ALUSrc = ALUSRC_IMM;
           o_MemtoReg = LOW;
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = LOW;
+          o_PCSrc = PCSRC_NORMAL;
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_I_DECODE;
           o_Halt = LOW; 
         end
       HALT:
         begin
-          o_ALUSrc = LOW;
+          // a "don't care" case
+          o_ALUSrc = ALUSRC_REG;
           o_MemtoReg = LOW;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = LOW;
-          // a "don't care" case
-          o_ALUOp = ALUOP_R_DECODE;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = HIGH;
         end
       NOP:
         begin
-          o_ALUSrc = LOW;
+          // a "don't care" case
+          o_ALUSrc = ALUSRC_REG;
           o_MemtoReg = LOW;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = LOW;
-          // a "don't care" case
-          o_ALUOp = ALUOP_R_DECODE;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW; 
         end
-      // any unknown or non supported instruction falls here (as a NOP)
+      // any unknown or non supported instruction falls here
       default:
         begin
-          o_ALUSrc = LOW;
+          // a "don't care" case
+          o_ALUSrc = ALUSRC_REG;
           o_MemtoReg = LOW;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_Branch = LOW;
-          // a "don't care" case
-          o_ALUOp = ALUOP_R_DECODE;
+          o_PCSrc = PCSRC_NORMAL;
+          o_ALUOp = ALUOP_DONT_CARE;
           o_Halt = LOW; 
         end
     endcase

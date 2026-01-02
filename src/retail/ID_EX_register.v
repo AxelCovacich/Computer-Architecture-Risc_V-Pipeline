@@ -10,8 +10,9 @@
 *       - MemRead [1]
 *       - MemWrite [1]
 *     - EX:
-*       - ALUSrc [1]
+*       - ALUSrc [2]
 *       - ALUOp [2]
+*   - PC [32]
 *   - Read data 1 [32]
 *   - Read data 2 [32]
 *   - Imm Gen [32]
@@ -30,8 +31,8 @@ module ID_EX_register
     parameter NB_WORD = 32,
     // number of bits of the funct3 instruction field
     parameter NB_FUNCT3 = 3,
-    // number of bits of the ALUOp control signal
-    parameter NB_ALUOP = 2,
+    // number of bits of the ALU control signals ALUOp and ALUSrc
+    parameter NB_ALU_CS = 2,
     // number of bits for the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5
   )
@@ -47,10 +48,11 @@ module ID_EX_register
     input wire i_MemRead_d, i_MemWrite_d,
     output reg o_MemRead_q, o_MemWrite_q,   
     // Control related signals for EX
-    input wire i_ALUSrc_d,
-    output reg o_ALUSrc_q,
-    input wire [NB_ALUOP-1:0] i_ALUOp_d,
-    output reg [NB_ALUOP-1:0] o_ALUOp_q,
+    input wire [NB_ALU_CS-1:0] i_ALUOp_d, i_ALUSrc_d,
+    output reg [NB_ALU_CS-1:0] o_ALUOp_q, o_ALUSrc_q,
+    // PC
+    input wire [NB_WORD-1:0] i_pc_d,
+    output reg [NB_WORD-1:0] o_pc_q,
     // Read data 1
     input wire [NB_WORD-1:0] i_read_data_1_d,
     output reg [NB_WORD-1:0] o_read_data_1_q,
@@ -82,8 +84,8 @@ module ID_EX_register
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
-  // others}
-  localparam NULL_ALUOP = {NB_ALUOP{1'b0}};
+  // others
+  localparam NULL_ALU_CS = {NB_ALU_CS{1'b0}};
   localparam NULL_FUNCT3 = {NB_FUNCT3{1'b0}};
   localparam NULL_FIELD = {NB_FIELDS{1'b0}}; 
   localparam NULL_WORD = {NB_WORD{1'b0}};
@@ -96,8 +98,9 @@ module ID_EX_register
         o_MemtoReg_q <= LOW;
         o_MemRead_q <= LOW;
         o_MemWrite_q <= LOW;
-        o_ALUSrc_q <= LOW;
-        o_ALUOp_q <= NULL_ALUOP;
+        o_ALUSrc_q <= NULL_ALU_CS;
+        o_ALUOp_q <= NULL_ALU_CS;
+        o_pc_q <= NULL_WORD;
         o_read_data_1_q <= NULL_WORD;
         o_read_data_2_q <= NULL_WORD;
         o_imm_q <= NULL_WORD;
@@ -116,6 +119,7 @@ module ID_EX_register
         o_MemWrite_q <= i_MemWrite_d;
         o_ALUSrc_q <= i_ALUSrc_d;
         o_ALUOp_q <= i_ALUOp_d;
+        o_pc_q <= i_pc_d;
         o_read_data_1_q <= i_read_data_1_d;
         o_read_data_2_q <= i_read_data_2_d;
         o_imm_q <= i_imm_d;
