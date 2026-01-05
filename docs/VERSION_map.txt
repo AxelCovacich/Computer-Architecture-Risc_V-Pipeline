@@ -3,3 +3,4 @@
 - 3.7.1.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v2 (grafo propio).
 - 3.10.0.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v3 (grafo propio).
 - 3.11.0.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v3 (grafo propio) + External app.
+- 3.12.0.beta.1 => FIGURE 4.64 (libro de referencia) + RV32I_pipeline_v3 (grafo propio) + External app + all instructions required implemented.

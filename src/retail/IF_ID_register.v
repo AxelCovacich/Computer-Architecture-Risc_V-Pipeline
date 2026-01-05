@@ -6,8 +6,6 @@
 *   - Instruction [32]
 * NOTE: The parameter NB_WORD is accessory to the code, do not overwrite it
 *  on instantiation.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
 */
 module IF_ID_register
   /* MODULE PARAMETERS */

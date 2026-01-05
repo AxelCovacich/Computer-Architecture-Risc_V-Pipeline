@@ -6,9 +6,9 @@
 *     - WB:
 *       - RegWrite [1]
 *       - MemtoReg [1]
+*       - MemWrite [1]
 *     - MEM:
 *       - MemRead [1]
-*       - MemWrite [1]
 *     - EX:
 *       - ALUSrc [2]
 *       - ALUOp [2]
@@ -42,11 +42,11 @@ module ID_EX_register
     // system global write enable
     input wire i_we,
     // Control related signals for WB
-    input wire i_RegWrite_d, i_MemtoReg_d,
-    output reg o_RegWrite_q, o_MemtoReg_q,
+    input wire i_RegWrite_d, i_MemtoReg_d, i_MemWrite_d,
+    output reg o_RegWrite_q, o_MemtoReg_q, o_MemWrite_q,
     // Control related signals for MEM
-    input wire i_MemRead_d, i_MemWrite_d,
-    output reg o_MemRead_q, o_MemWrite_q,   
+    input wire i_MemRead_d,
+    output reg o_MemRead_q,
     // Control related signals for EX
     input wire [NB_ALU_CS-1:0] i_ALUOp_d, i_ALUSrc_d,
     output reg [NB_ALU_CS-1:0] o_ALUOp_q, o_ALUSrc_q,

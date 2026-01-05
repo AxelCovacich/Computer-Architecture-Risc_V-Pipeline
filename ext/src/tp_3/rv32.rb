@@ -15,7 +15,7 @@ class RV32
   
   # everything but @pristine and @halt_left (those are booleans) save integers on its inner values 
   attr_accessor :stages, :registers, :d_mem, :pristine
-  attr_reader :halt_left
+  attr_writer :halt_left
   
   # Initializes a default/unknown state of the pipeline.
   def initialize
@@ -51,13 +51,17 @@ class RV32
         RegWrite: nil,
         ALU_res: nil,
         wd_dm: nil,
+        funct3: nil,
         rd: nil
       },
       wb: {
         MemtoReg: nil,
+        MemWrite: nil,
         RegWrite: nil,
         dm_rd: nil,
         ALU_res: nil,
+        wd_dm_lh: nil,
+        funct3: nil,
         rd: nil
       }}
     # N_REGISTERS entries long, only register x0 has a fixed value = 0
@@ -71,12 +75,11 @@ class RV32
   
   # @param new_value [Boolean, Symbol] accepts :find_out if the caller isn't aware of its new value
   # @halt_left setter.
-  def halt_left=(new_value)
-    if(new_value == :find_out)
+  def halt_left
+    if(@halt_left.nil?)
       @halt_left = halt_left?()
-    else
-      @halt_left = new_value
     end
+    @halt_left
   end
   
   private
@@ -94,7 +97,7 @@ class RV32
             return false
           end
         elsif(v != 0)
-          # everything else must be 0
+          # everything else must be 0 (nor nil is accepted)
           return false
         end
       end

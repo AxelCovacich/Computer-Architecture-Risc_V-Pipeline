@@ -7,8 +7,8 @@
 *  that the MSB of the collected immediate marks if the number is positive or
 *  negative, and part of the job of this module is to translate that to the
 *  outgoing 32-bit value.
-* NOTE: Do not use other than the default module parameter value to
-*  instantiate this module, unless you want to violate the RV32I standard.
+* NOTE: The parameter is accessory to the code, do not overwrite it
+*  on instantiation.
 */
 module imm_gen
   /* MODULE PARAMETERS */
@@ -52,7 +52,7 @@ module imm_gen
       J_TYPE:
         o_imm = {{11{i_instr[31]}}, i_instr[31], i_instr[19:12],
           i_instr[20], i_instr[30:21], 1'b0};
-      // R-type, custom, or undefined opcode generates a null output     
+      // R-type, or undefined opcode generates a null output     
       default:  
         o_imm = NULL_WORD;
     endcase            

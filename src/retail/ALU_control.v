@@ -32,13 +32,17 @@ module ALU_control
   /* BODY */
   /* CONSTANTS */
   /* 
-  * i_ALUOp possible values. "DECODE" means that the i_ALUOp still doesn't
-  * defined the exact ALU operation to use, and needs further decoding.
+  * o_ALUOp possible values. "DECODE" means that the o_ALUOp still doesn't
+  *  define the exact ALU operation to use, and needs further decoding.
   */
+  // besides stating that ADD must be used in the ALU, this is also the def val
   localparam ALUOP_ADD = 2'b00;
+  // decode an R-type instruction
   localparam ALUOP_R_DECODE = 2'b01;
+  // decode an I-type instruction, but the load ones (just AL with immediate)
   localparam ALUOP_I_DECODE = 2'b10;
-  localparam ALUOP_LIU = 2'b11;
+  // states that LUI must be used in the ALU
+  localparam ALUOP_LUI = 2'b11;
   // i_funct3 field values for the R-Type instrs
   localparam F3_AND = 3'b111;
   localparam F3_OR = 3'b110;
@@ -65,7 +69,7 @@ module ALU_control
   always @(*) begin
     if(i_ALUOp == ALUOP_ADD)
       o_ALU_operation = ADD;
-    else if(i_ALUOp == ALUOP_LIU)
+    else if(i_ALUOp == ALUOP_LUI)
       o_ALU_operation = LUI;
     else
       case(i_funct3)

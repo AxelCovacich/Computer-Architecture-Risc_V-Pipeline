@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.1] - 2026-01-04
+
+### Added
+
+- Implemented new instructions: LB, LH, LBU, LHU, SB, SH.
+
+### Changed
+
+- Updated documentation to reflect current state of the development.
+
+
 ## [3.12.0-alpha.7] - 2026-01-02
 
 ### Added

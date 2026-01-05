@@ -4,8 +4,6 @@
 * Helps to avoid/reduce stalls due to data hazards.
 * NOTE: The parameters are accessory to the code, do not overwrite them
 *  on instantiation.
-* NOTE: Currently this module is prepared to handle these instructions: ADD,
-*  SUB, AND, OR, LW, SW, BEQ. Shall be extended in the future.
 */
 module forwarding
   /* MODULE PARAMETERS */

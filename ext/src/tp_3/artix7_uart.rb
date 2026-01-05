@@ -20,7 +20,7 @@ class Artix7UART
   # number of bytes per word
   N_BYTES_PER_WORD = 4
   # others
-  DEBUGGING_BYTES_TO_RCV = 432
+  DEBUGGING_BYTES_TO_RCV = 435
   BIT_MASKS = [1, 2, 4, 8, 16, 32, 64, 128].freeze
   
   # @param rv32 [RV32]
@@ -52,7 +52,8 @@ class Artix7UART
     @serial.write([STEP_CMD_CODE].pack('C'))
     # mirror FPGA state locally
     @rv32.pristine = false
-    @rv32.halt_left = :find_out
+    # we won't know until all the debugging data is received
+    @rv32.halt_left = nil
     true
   end
   
@@ -74,7 +75,7 @@ class Artix7UART
       @serial.write([instr_s[0..7].to_i(2)].pack('C'))
     end
     # mirror FPGA state locally
-    @stages[:if][:pc] = 0
+    @rv32.stages[:if][:pc] = 0
     @rv32.pristine = true
     @rv32.halt_left = false
     true
@@ -136,22 +137,31 @@ class Artix7UART
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
     stage[:ALU_res] = dw.call(@rx_frame[34..37])
     stage[:wd_dm] = dw.call(@rx_frame[38..41])
-    stage[:rd] = @rx_frame[42]
+    ub = @rx_frame[42]
+    # bits 0, 1, and 2 used for funct3
+    stage[:funct3] = (ub & 0b00000111)
+    # bits 3, 4, 5, 6, and 7 used for rd
+    stage[:rd] = (ub & 0b11111000) >> 3
     # WB
     stage = stages[:wb]
     ub = @rx_frame[43]
     stage[:MemtoReg] = (ub & BIT_MASKS[1]) != 0 ? HIGH : LOW
+    stage[:MemWrite] = (ub & BIT_MASKS[2]) != 0 ? HIGH : LOW
     stage[:RegWrite] = (ub & BIT_MASKS[0]) != 0 ? HIGH : LOW
-    # bits 2, 3, 4, 5 and 6 used for rd
-    stage[:rd] = (ub & 0b01111100) >> 2
     stage[:dm_rd] = dw.call(@rx_frame[44..47])
     stage[:ALU_res] = dw.call(@rx_frame[48..51])
+    ub = @rx_frame[52]
+    # bits 0, 1, and 2 used for funct3
+    stage[:funct3] = (ub & 0b00000111)
+    # bits 3, 4, 5, 6, and 7 used for rd
+    stage[:rd] = (ub & 0b11111000) >> 3
+    stage[:wd_dm_lh] = dw.call(@rx_frame[53..54])
     # registers
-    @rx_frame[52..175].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
+    @rx_frame[55..178].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
       @rv32.registers[index + 1] = dw.call(bytes_tuple)
     end
     # data memory
-    @rx_frame[176...DEBUGGING_BYTES_TO_RCV].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
+    @rx_frame[179...DEBUGGING_BYTES_TO_RCV].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
       @rv32.d_mem[index] = dw.call(bytes_tuple)
     end
     # cleaning

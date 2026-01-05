@@ -2,7 +2,7 @@
 * Commanded by the global_fam, sends debugging information collected through
 *  tapping some registers/wires, traversing the registers, and traversing
 *  the instr_ram.
-* Given the default configuration of the many modules, 428 bytes total are sent.
+* Given the default configuration of the many modules, 435 bytes total are sent.
 */
 module debug
   /* MODULE PARAMETERS */
@@ -11,6 +11,8 @@ module debug
     parameter NB_DATA = 8,
     // number of bits of word to operate with by default
     parameter NB_WORD = 32,
+    // number of bits of a halfword to operate with by default
+    parameter NB_HW = 16,
     // number of bits of the register file address to operate with by default
     parameter NB_REGS_ADDR = 5,
     // number of bits of the ALU control signals ALUOp and ALUSrc
@@ -73,7 +75,8 @@ module debug
     input wire [NB_WORD-1:0] i_ARes_ex_mem,
     // write data, data memory
     input wire [NB_WORD-1:0] i_wd_dm_ex_mem,
-    // rd field of the instruction
+    // instruction fields
+    input wire [NB_FUNCT3-1:0] i_funct3_ex_mem,
     input wire [NB_FIELDS-1:0] i_rd_ex_mem,
     /* data_ram */
     // data memory debugging read data
@@ -81,13 +84,16 @@ module debug
     /* WB */
     /* mem_wb_register */
     // control signals
-    input wire i_RegWrite_mem_wb, i_MemtoReg_mem_wb,
-    // rd field of the instruction
-    input wire [NB_FIELDS-1:0] i_rd_mem_wb,
+    input wire i_RegWrite_mem_wb, i_MemtoReg_mem_wb, i_MemWrite_mem_wb,
     // data memory read data
     input wire [NB_WORD-1:0] i_dm_rd_mem_wb,
     // ALU result
     input wire [NB_WORD-1:0] i_ARes_mem_wb,
+    // instruction fields
+    input wire [NB_FUNCT3-1:0] i_funct3_mem_wb,
+    input wire [NB_FIELDS-1:0] i_rd_mem_wb,
+    // write data, data memory, lower halfword (former rdata_2 in EX)
+    input wire [NB_HW-1:0] i_wd_dm_lh_mem_wb,
     /* debug general counter */
     output reg [NB_D_CNT-1:0] o_d_cnt
   );
@@ -115,7 +121,7 @@ module debug
   // d_cnt related
   localparam D_CNT_RST_V = {NB_D_CNT{1'b0}};
   // non inclusive upper d_cnt bound for TAPPING_S
-  localparam NIU_D_CNT_BND_TAPPING = 9'd52;
+  localparam NIU_D_CNT_BND_TAPPING = 9'd55;
   // non inclusive upper d_cnt bound for REGISTERS_S
   localparam NIU_D_CNT_BND_REGISTERS = 9'd128;
   // non inclusive upper d_cnt bound for DMEM_S
@@ -199,9 +205,9 @@ module debug
                 39: o_tx_data <= i_wd_dm_ex_mem[BYTE1_MSB:BYTE1_LSB];
                 40: o_tx_data <= i_wd_dm_ex_mem[BYTE2_MSB:BYTE2_LSB];
                 41: o_tx_data <= i_wd_dm_ex_mem[BYTE3_MSB:BYTE3_LSB];
-                42: o_tx_data <= i_rd_ex_mem;
+                42: o_tx_data <= {i_rd_ex_mem, i_funct3_ex_mem};
                 // WB
-                43: o_tx_data <= {1'b0, i_rd_mem_wb, i_MemtoReg_mem_wb,
+                43: o_tx_data <= {5'b0, i_MemWrite_mem_wb, i_MemtoReg_mem_wb,
                   i_RegWrite_mem_wb};
                 44: o_tx_data <= i_dm_rd_mem_wb[BYTE0_MSB:BYTE0_LSB];
                 45: o_tx_data <= i_dm_rd_mem_wb[BYTE1_MSB:BYTE1_LSB];
@@ -211,6 +217,9 @@ module debug
                 49: o_tx_data <= i_ARes_mem_wb[BYTE1_MSB:BYTE1_LSB];
                 50: o_tx_data <= i_ARes_mem_wb[BYTE2_MSB:BYTE2_LSB];
                 51: o_tx_data <= i_ARes_mem_wb[BYTE3_MSB:BYTE3_LSB];
+                52: o_tx_data <= {i_rd_mem_wb, i_funct3_mem_wb};
+                53: o_tx_data <= i_wd_dm_lh_mem_wb[BYTE0_MSB:BYTE0_LSB];
+                54: o_tx_data <= i_wd_dm_lh_mem_wb[BYTE1_MSB:BYTE1_LSB];
               endcase
               // possible state switching
               if(o_d_cnt == NIU_D_CNT_BND_TAPPING) begin
