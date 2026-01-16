@@ -6,7 +6,7 @@ module PC_tb;
   localparam NB_WORD = 32;
   // I/O for UUT
   reg [NB_WORD-1:0] i_pc_d;
-  reg clk, i_rst;
+  reg clk, i_rst, i_pc_we, i_pc_PCWrite;
   wire [NB_WORD-1:0] o_pc_q;
 
   // constants to use on TVG
@@ -26,7 +26,9 @@ module PC_tb;
     .clk(clk),
     .i_rst(i_rst),
     .i_d(i_pc_d),
-    .o_q(o_pc_q)
+    .o_q(o_pc_q),
+    .i_we(i_pc_we),
+    .i_PCWrite(i_pc_PCWrite)
   );
   
   /* Auxiliary assertion task; displays message if fails */
@@ -55,24 +57,46 @@ module PC_tb;
     // #0 Reset behavior
     assert(ZERO_V);
 
+    // reset priority over write enables
+    i_pc_we = 1;
+    i_pc_PCWrite = 1;
+    @(negedge clk); // #1
+    assert(ZERO_V);
+
     i_rst = 0;
     @(negedge clk);
-    // #1 Hold behavior
+    // #2 Hold behavior
     assert(ONE_V);
 
+    //disable write enables
+    i_pc_we = 0;
+    i_pc_PCWrite = 0;
     i_pc_d = MAX_V;
     @(negedge clk);
-    // #2 Load behavior
-    assert(MAX_V);
+    assert(ONE_V); // #3 (no change)
 
-    i_pc_d = ZERO_V;
+    //enable only global write enable
+    i_pc_we = 1;
     @(negedge clk);
-    // #3
-    assert(ZERO_V);
+    assert(ONE_V); // #4 (no change)
+
+    //enable only PCWrite, no global
+    i_pc_we = 0;
+    i_pc_PCWrite = 1;
+    i_pc_d = MAX_V;
+    @(negedge clk);
+    assert(ONE_V); // #5 (no change)
+
+    //enable both write enables
+    i_pc_we = 1;
+    i_pc_d = ONE_V;
+    @(negedge clk);
+    // #6
+    assert(ONE_V);
 
     i_pc_d = MID_V;
     @(negedge clk);
-    // #4
+    // #7
     assert(MID_V);
 
     $display("PC testbench finished.");
