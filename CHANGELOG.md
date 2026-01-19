@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.3] - 2026-01-19
+
+### Added
+
+- Testbench for ldst_aligner.
+
+### Changed
+
+- Tests for ALU_4_op_tb, ALU_control, control, data_RAM updated. 
+
 ## [3.12.0-beta.2] - 2026-01-15
 
 ### Added
