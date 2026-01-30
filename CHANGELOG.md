@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.5] - 2026-01-30
+
+### Added
+
+- Test for hazard_detection. First approach of top_layer testbench.
+
+### Fixed
+
+- Implemented missing connections on top_layer module.
+
 ## [3.12.0-beta.4] - 2026-01-23
 
 ### Added

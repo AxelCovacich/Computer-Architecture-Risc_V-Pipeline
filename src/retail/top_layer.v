@@ -33,7 +33,9 @@ module top_layer
     // number of bits of data received per rx, and sent per tx
     parameter NB_DATA = 8,
     // number of bits of the debug module general counter
-    parameter NB_D_CNT = 9
+    parameter NB_D_CNT = 9,
+    // number of bits of a halfword to operate with by default
+    parameter NB_HW = 16
   )
   /* MODULE I/O PORT DECLARATION */
   (
@@ -118,15 +120,24 @@ module top_layer
   /* MEM related */
   wire w_MemRead_ex_mem, w_MemtoReg_ex_mem, w_MemWrite_ex_mem,
     w_RegWrite_ex_mem;
+  wire [NB_FUNCT3-1:0] w_funct3_ex_mem;
   wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
   wire [NB_FIELDS-1:0] w_rd_ex_mem;
   // data_ram related
   wire w_we_dm;
   wire [NB_WORD-1:0] w_dm_rd, w_dm_debug_rd;
+  wire w_mux11_o, w_mux12_o;
   /* WB related */
-  wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb;
+  wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb, w_MemWrite_mem_wb;
+  wire [NB_HW-1:0] w_wd_dm_lh_mem_wb;
+  wire [NB_FUNCT3-1:0] w_funct3_mem_wb;
   wire [NB_FIELDS-1:0] w_rd_mem_wb;
   wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb;
+  // mux 7
+  wire w_mux7_o;
+  // ldst_aligner related
+  wire w_loop_back_store;
+  wire [NB_WORD-1:0] w_reg_wd;
   /* not part of the pipeline related */
   // global_fsm related
   wire w_rw_im_req, w_rw_im_done, w_dbg_req, w_dbg_done;
@@ -214,7 +225,7 @@ module top_layer
     .i_rd_ex_mem(w_rd_ex_mem),
     .i_RegWrite_id_ex(w_RegWrite_id_ex),
     .i_MemRead_ex_mem(w_MemRead_ex_mem),
-    .i_PCSrc(w_PCSrc)
+    .i_jump(w_PCSrc[1])
   );
   
   // halt reset logic
@@ -453,20 +464,34 @@ module top_layer
     .o_ALU_res_q(w_ARes_ex_mem),
     .i_wd_dm_d(r_wd_dm),
     .o_wd_dm_q(w_wd_dm_ex_mem),
+    .i_funct3_d(w_funct3_id_ex),
+    .o_funct3_q(w_funct3_ex_mem),
     .i_rd_d(w_rd_id_ex),
     .o_rd_q(w_rd_ex_mem)
   );
+
+  // mux 11
+  assign w_mux11_o = w_loop_back_store ? w_reg_wd : w_wd_dm_ex_mem;
+
+  // mux 12 
+  assign w_mux12_o = w_loop_back_store ? w_ARes_mem_wb[7:2] : w_ARes_ex_mem[7:2];
+
+  // and MemWrite Funct3[1]
+  assign w_and1_o = w_MemWrite_ex_mem & w_funct3_ex_mem[1];
   
-  // write enable logic on data_ram
-  assign w_we_dm = w_we & w_MemWrite_ex_mem;
+  // OR and1 loopback store
+  assign w_or_and1_lbs_o = w_and1_o | w_loop_back_store;
+
+  // enable and
+  assign w_we_dm = w_we & w_or_and1_lbs_o;
   
   data_RAM data_ram (
     .clk(clk),
     .i_we(w_we_dm),
     // RAM addresses per word (64 entries)
-    .i_data_addr_a(w_ARes_ex_mem[7:2]),
+    .i_data_addr_a(w_mux12_o),
     .i_data_addr_b(w_d_cnt[7:2]),
-    .i_data_a(w_wd_dm_ex_mem),
+    .i_data_a(w_mux11_o),
     .o_data_a(w_dm_rd),
     .o_data_b(w_dm_debug_rd)
   );
@@ -477,18 +502,36 @@ module top_layer
     .i_we(w_we),
     .i_RegWrite_d(w_RegWrite_ex_mem),
     .i_MemtoReg_d(w_MemtoReg_ex_mem),
+    .i_MemWrite_d(w_MemWrite_ex_mem),
+    .o_MemWrite_q(w_MemWrite_mem_wb),
     .o_RegWrite_q(w_RegWrite_mem_wb),
     .o_MemtoReg_q(w_MemtoReg_mem_wb),
     .i_dm_rd_d(w_dm_rd),
     .o_dm_rd_q(w_dm_rd_mem_wb),
     .i_ALU_res_d(w_ARes_ex_mem),
     .o_ALU_res_q(w_ARes_mem_wb),
+    .i_wd_dm_lh_d(w_wd_dm_ex_mem[15:0]),
+    .o_wd_dm_lh_q(w_wd_dm_lh_mem_wb),
+    .i_funct3_d(w_funct3_ex_mem),
+    .o_funct3_q(w_funct3_mem_wb),
     .i_rd_d(w_rd_ex_mem),
     .o_rd_q(w_rd_mem_wb)
   );
   
   // mux 7
-  assign w_reg_wd = w_MemtoReg_mem_wb ? w_dm_rd_mem_wb : w_ARes_mem_wb;
+  assign w_mux7_o = w_MemtoReg_mem_wb ? w_dm_rd_mem_wb : w_ARes_mem_wb;
+
+  // ldst_aligner
+  ldst_aligner ldst_aligner (
+    .i_reg_wd(w_mux7_o),
+    .i_MemtoReg(w_MemtoReg_mem_wb),
+    .i_MemWrite(w_MemWrite_mem_wb),
+    .i_funct3(w_funct3_mem_wb),
+    .i_wd_dm_lh(w_wd_dm_lh_mem_wb),
+    .i_byte_n(w_ARes_mem_wb[1:0]),
+    .o_loop_back_store(w_loop_back_store),
+    .o_reg_wd(w_reg_wd)
+  );
   
   /* MODULES THAT CONTROL AND READ THE PIPELINE */
   global_FSM global_fsm (
@@ -557,14 +600,18 @@ module top_layer
     .i_MemWrite_ex_mem(w_MemWrite_ex_mem),
     .i_ARes_ex_mem(w_ARes_ex_mem),
     .i_wd_dm_ex_mem(w_wd_dm_ex_mem),
+    .i_funct3_ex_mem(w_funct3_ex_mem),
     .i_rd_ex_mem(w_rd_ex_mem),
     .i_dm_debug_rd(w_dm_debug_rd),
     // WB
     .i_RegWrite_mem_wb(w_RegWrite_mem_wb),
     .i_MemtoReg_mem_wb(w_MemtoReg_mem_wb),
+    .i_MemWrite_mem_wb(w_MemWrite_mem_wb),
     .i_rd_mem_wb(w_rd_mem_wb),
+    .i_funct3_mem_wb(w_funct3_mem_wb),
     .i_dm_rd_mem_wb(w_dm_rd_mem_wb),
     .i_ARes_mem_wb(w_ARes_mem_wb),
+    .i_wd_dm_lh_mem_wb(w_wd_dm_lh_mem_wb),
     // owned
     .o_d_cnt(w_d_cnt)
   );
