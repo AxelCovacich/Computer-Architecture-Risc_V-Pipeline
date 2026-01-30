@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.5.1] - 2026-01-30
+
+## Fixed
+
+- Added missing word size on top_layer mux7 wire.
+- Changed connections on top_layer_tb to simulate uart rx command inputs.
+
 ## [3.12.0-beta.5] - 2026-01-30
 
 ### Added

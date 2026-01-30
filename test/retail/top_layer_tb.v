@@ -58,6 +58,7 @@ module top_layer_tb;
     .i_rst(i_rst),
     .i_rx_data_rdy(i_rx_data_rdy),
     .i_rx_data(i_rx_data)
+  );
   
   always @(posedge clk) begin
     if (!debuging) begin
@@ -347,8 +348,9 @@ module top_layer_tb;
     debuging = 1;
     repeat(3000000) @(negedge clk);
     debuging = 0;
-    uut.global_fsm.i_rx_data_rdy = 1;
-    uut.global_fsm.i_rx_data = RUN_CMD;
+    // Send RUN command through uart_rx
+    i_rx_data_rdy = HIGH;
+    i_rx_data = RUN_CMD;
     repeat(100) @(negedge clk);
 
     $display("Top layer module testbench finished.");

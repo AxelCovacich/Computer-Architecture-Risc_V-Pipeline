@@ -134,7 +134,7 @@ module top_layer
   wire [NB_FIELDS-1:0] w_rd_mem_wb;
   wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb;
   // mux 7
-  wire w_mux7_o;
+  wire [NB_WORD-1:0] w_mux7_o;
   // ldst_aligner related
   wire w_loop_back_store;
   wire [NB_WORD-1:0] w_reg_wd;
