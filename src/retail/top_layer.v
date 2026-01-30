@@ -126,7 +126,8 @@ module top_layer
   // data_ram related
   wire w_we_dm;
   wire [NB_WORD-1:0] w_dm_rd, w_dm_debug_rd;
-  wire w_mux11_o, w_mux12_o;
+  wire [NB_RAM_ADDR-1:0] w_mux12_o;
+  wire [NB_WORD-1:0] w_mux11_o;
   /* WB related */
   wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb, w_MemWrite_mem_wb;
   wire [NB_HW-1:0] w_wd_dm_lh_mem_wb;
