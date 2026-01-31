@@ -89,7 +89,7 @@ module top_layer
   wire w_halt_rst, w_if_id_flush_halt, w_halt_left;
   // control related
   wire w_MemRead, w_MemtoReg, w_MemWrite, w_RegWrite, w_Halt, w_MemRead_id,
-    w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id, w_uses_rs1, w_uses_rs2;
+    w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id, w_uses_rs1, w_uses_rs2, w_jump;
   wire [NB_ALU_CS-1:0] w_ALUSrc, w_ALUSrc_id, w_ALUOp, w_ALUOp_id;
   wire [NB_PCSRC-1:0] w_PCSrc;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
@@ -226,7 +226,7 @@ module top_layer
     .i_rd_ex_mem(w_rd_ex_mem),
     .i_RegWrite_id_ex(w_RegWrite_id_ex),
     .i_MemRead_ex_mem(w_MemRead_ex_mem),
-    .i_jump(w_PCSrc[1])
+    .i_jump(w_jump)
   );
   
   // halt reset logic
@@ -252,7 +252,8 @@ module top_layer
     .o_uses_rs2(w_uses_rs2),
     .o_PCSrc(w_PCSrc),
     .o_ALUSrc(w_ALUSrc),
-    .o_ALUOp(w_ALUOp)
+    .o_ALUOp(w_ALUOp),
+    .o_jump(w_jump)
   );
   
   // mux 1; pack

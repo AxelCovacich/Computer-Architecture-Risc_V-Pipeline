@@ -21,7 +21,7 @@ module control
     input wire [NB_OPCODE-1:0] i_opcode,
     input wire i_take_branch,
     output reg o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Halt,
-      o_uses_rs1, o_uses_rs2,
+      o_uses_rs1, o_uses_rs2, o_jump,
     output reg [NB_SRC_ALUOP-1:0] o_PCSrc, o_ALUSrc, o_ALUOp
   );
   
@@ -81,6 +81,7 @@ module control
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
       SW:
         begin
@@ -94,6 +95,7 @@ module control
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
           o_uses_rs2 = HIGH;
+          o_jump = LOW;
         end
       B_TYPE:
         begin
@@ -109,6 +111,7 @@ module control
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
           o_uses_rs2 = HIGH;
+          o_jump = HIGH;
         end
       JALR:
         begin
@@ -122,6 +125,7 @@ module control
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
           o_uses_rs2 = LOW;
+          o_jump = HIGH;
         end
       JAL:
         begin
@@ -135,6 +139,7 @@ module control
           o_Halt = LOW;
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
+          o_jump = HIGH;
         end  
       R_TYPE:
         begin
@@ -149,6 +154,7 @@ module control
           o_Halt = LOW; 
           o_uses_rs1 = HIGH;
           o_uses_rs2 = HIGH;
+          o_jump = LOW;
         end
       AL_IMM:
         begin
@@ -163,6 +169,7 @@ module control
           o_Halt = LOW; 
           o_uses_rs1 = HIGH;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
       LUI:
         begin
@@ -176,6 +183,7 @@ module control
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
       HALT:
         begin
@@ -191,6 +199,7 @@ module control
           o_Halt = HIGH;
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
       NOP:
         begin
@@ -206,6 +215,7 @@ module control
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
       // any unknown or non supported instruction falls here
       default:
@@ -222,6 +232,7 @@ module control
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
           o_uses_rs2 = LOW;
+          o_jump = LOW;
         end
     endcase
   end

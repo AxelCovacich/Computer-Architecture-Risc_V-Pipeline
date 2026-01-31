@@ -79,6 +79,12 @@ module top_layer_tb;
             );
             pos_clk_n = pos_clk_n + 1;
 
+            // Halt unit
+            $display("  HALT UNIT: halt_left=%b if_id_flush_halt=%b",
+                uut.halt.o_halt_left,
+                uut.halt.o_if_id_flush_halt
+            );
+            
             // Data memory read/write monitoring
             if (uut.w_MemRead_ex_mem) begin
                 $display("  DATA READ: addr=%0d data=%0d",
@@ -351,7 +357,7 @@ module top_layer_tb;
     // Send RUN command through uart_rx
     i_rx_data_rdy = HIGH;
     i_rx_data = RUN_CMD;
-    repeat(100) @(negedge clk);
+    repeat(40) @(negedge clk);
 
     $display("Top layer module testbench finished.");
     $finish;

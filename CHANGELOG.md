@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.6] - 2026-01-31
+
+## Added
+
+- Added assembler and .coe file of fisrt program example with a few instructions.
+
+## Changed
+
+- Implemented new output on control module for hazard_detection unit to consume on jump related stalls. Modules top_layer, control and hazard_detection updated.
+- Testbench for top_layer updated.
+
 ## [3.12.0-beta.5.2] - 2026-01-30
 
 ## Fixed
