@@ -71,6 +71,7 @@ module MEM_WB_register
         o_wd_dm_lh_q <= {NB_HW{1'b0}};
         o_funct3_q <= {NB_FUNCT3{1'b0}};
         o_rd_q <= {NB_RD{1'b0}};
+        o_MemWrite_q <= LOW;
       end  
     // act, only if the write is enabled
     else if(i_we)
@@ -82,6 +83,7 @@ module MEM_WB_register
         o_wd_dm_lh_q <= i_wd_dm_lh_d;  
         o_funct3_q <= i_funct3_d;  
         o_rd_q <= i_rd_d;
+        o_MemWrite_q <= i_MemWrite_d;
       end    
   end
 endmodule

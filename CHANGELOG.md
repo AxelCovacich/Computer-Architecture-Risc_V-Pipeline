@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.6.1] - 2026-02-02
+
+## Fixed
+
+- Added missing connections on hazard_detection unit from control signals and missing MemWrite output on MEM/WB register.
+
 ## [3.12.0-beta.6] - 2026-01-31
 
 ## Added

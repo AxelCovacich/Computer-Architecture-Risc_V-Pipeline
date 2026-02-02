@@ -226,6 +226,10 @@ module top_layer
     .i_rd_ex_mem(w_rd_ex_mem),
     .i_RegWrite_id_ex(w_RegWrite_id_ex),
     .i_MemRead_ex_mem(w_MemRead_ex_mem),
+    .i_MemRead(w_MemRead),
+    .i_MemWrite(w_MemWrite),
+    .i_MemWrite_id_ex(w_MemWrite_id_ex),
+    .i_funct3_id_ex(w_funct3_id_ex),
     .i_jump(w_jump)
   );
   
