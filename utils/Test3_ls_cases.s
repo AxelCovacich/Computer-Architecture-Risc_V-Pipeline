@@ -55,9 +55,9 @@
     lh x21, 0(x2)
     lh x22, 2(x2)
 
-    # --- DEAD ---
+    # --- D00D ---
     lui  x23, 0x0000D
-    addi x23, x23, 0xEAD
+    addi x23, x23, 0x00D
     sh x23, 2(x2)
     lh x21, 0(x2)
     lh x22, 2(x2)

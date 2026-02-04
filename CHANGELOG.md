@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.7.1] - 2026-02-04
+
+## Fix
+
+- Typo in Test3, out of range value on addi instruction.
+
 ## [3.12.0-beta.7] - 2026-02-04
 
 ## Added
