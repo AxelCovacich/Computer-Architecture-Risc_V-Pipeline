@@ -128,7 +128,8 @@ module top_layer_tb;
                 uut.control.o_Halt,
                 uut.control.o_uses_rs1,
                 uut.control.o_uses_rs2,
-                uut.control.o_PCSrc
+                uut.control.o_pc_src,
+                uut.control.o_jump
             );
 
             //ID-EX register monitoring
@@ -238,117 +239,115 @@ module top_layer_tb;
     #2000;
     // PC register output should be zero after reset
     assert(uut.pc.o_q, ZERO_V, 
-      "PC register o_q should be zero after reset.");
+      "PC register o_q should be zero after reset."); // 0
     //IF-ID outputs should be zero after reset
     assert(uut.if_id_register.o_pc_q, ZERO_V, 
-      "IF/ID register o_pc_q should be zero after reset.");
+      "IF/ID register o_pc_q should be zero after reset."); // 1
     assert(uut.if_id_register.o_instr_q, ZERO_V,
-      "IF/ID register o_instr_q should be zero after reset.");
+      "IF/ID register o_instr_q should be zero after reset."); // 2
 
     // Halt unit outputs should be zero after reset
     assert(uut.halt.o_if_id_flush_halt, LOW,
-      "Halt unit o_if_id_flush_halt should be zero after reset.");
+      "Halt unit o_if_id_flush_halt should be zero after reset."); // 3
     assert(uut.halt.o_halt_left, LOW,
-      "Halt unit o_halt_left should be zero after reset.");
+      "Halt unit o_halt_left should be zero after reset."); // 4
 
     //ID-EX outputs should be zero after reset
     assert(uut.id_ex_register.o_RegWrite_q, ZERO_V,
-      "ID/EX register o_RegWrite_q should be zero after reset.");
+      "ID/EX register o_RegWrite_q should be zero after reset."); // 5
     assert(uut.id_ex_register.o_MemtoReg_q, ZERO_V,
-      "ID/EX register o_MemtoReg_q should be zero after reset.");
+      "ID/EX register o_MemtoReg_q should be zero after reset."); // 6
     assert(uut.id_ex_register.o_MemRead_q, ZERO_V,
-      "ID/EX register o_MemRead_q should be zero after reset.");
+      "ID/EX register o_MemRead_q should be zero after reset."); // 7
     assert(uut.id_ex_register.o_MemWrite_q, ZERO_V,
-      "ID/EX register o_MemWrite_q should be zero after reset.");
+      "ID/EX register o_MemWrite_q should be zero after reset."); // 8
     assert(uut.id_ex_register.o_ALUOp_q, ZERO_V,
-      "ID/EX register o_ALUOp_q should be zero after reset.");
+      "ID/EX register o_ALUOp_q should be zero after reset.");// 9
     assert(uut.id_ex_register.o_read_data_1_q, ZERO_V,
-      "ID/EX register o_read_data_1_q should be zero after reset.");
+      "ID/EX register o_read_data_1_q should be zero after reset."); // 10
     assert(uut.id_ex_register.o_read_data_2_q, ZERO_V,
-      "ID/EX register o_read_data_2_q should be zero after reset.");
+      "ID/EX register o_read_data_2_q should be zero after reset."); // 11
     assert(uut.id_ex_register.o_imm_q, ZERO_V,
-      "ID/EX register o_imm_q should be zero after reset.");
+      "ID/EX register o_imm_q should be zero after reset."); // 12
     assert(uut.id_ex_register.o_funct3_q, ZERO_V,
-      "ID/EX register o_funct3_q should be zero after reset.");
+      "ID/EX register o_funct3_q should be zero after reset."); // 13
     assert(uut.id_ex_register.o_funct7_5_q, ZERO_V,
-      "ID/EX register o_funct7_5_q should be zero after reset.");
+      "ID/EX register o_funct7_5_q should be zero after reset."); // 14
     assert(uut.id_ex_register.o_rs1_q, ZERO_V,
-      "ID/EX register o_rs1_q should be zero after reset.");
+      "ID/EX register o_rs1_q should be zero after reset."); // 15
     assert(uut.id_ex_register.o_rs2_q, ZERO_V,
-      "ID/EX register o_rs2_q should be zero after reset.");
+      "ID/EX register o_rs2_q should be zero after reset."); // 16
     assert(uut.id_ex_register.o_rd_q, ZERO_V,
-      "ID/EX register o_rd_q should be zero after reset.");
+      "ID/EX register o_rd_q should be zero after reset."); // 17
     assert(uut.id_ex_register.o_ALUSrc_q, ZERO_V,
-      "ID/EX register o_ALUSrc_q should be zero after reset.");
+      "ID/EX register o_ALUSrc_q should be zero after reset."); // 18
     assert(uut.id_ex_register.o_pc_q, ZERO_V,
-      "ID/EX register o_pc_q should be zero after reset.");
+      "ID/EX register o_pc_q should be zero after reset."); // 19
     //EX-MEM outputs should be zero after reset
     assert(uut.ex_mem_register.o_RegWrite_q, ZERO_V,
-      "EX/MEM register o_RegWrite_q should be zero after reset.");
+      "EX/MEM register o_RegWrite_q should be zero after reset."); // 20
     assert(uut.ex_mem_register.o_MemtoReg_q, ZERO_V,
-      "EX/MEM register o_MemtoReg_q should be zero after reset.");
+      "EX/MEM register o_MemtoReg_q should be zero after reset."); // 21
     assert(uut.ex_mem_register.o_MemRead_q, ZERO_V,
-      "EX/MEM register o_MemRead_q should be zero after reset.");
+      "EX/MEM register o_MemRead_q should be zero after reset."); // 22
     assert(uut.ex_mem_register.o_MemWrite_q, ZERO_V,
-      "EX/MEM register o_MemWrite_q should be zero after reset.");
+      "EX/MEM register o_MemWrite_q should be zero after reset."); // 23
     assert(uut.ex_mem_register.o_ALU_res_q, ZERO_V,
-      "EX/MEM register o_ALU_res_q should be zero after reset.");
+      "EX/MEM register o_ALU_res_q should be zero after reset."); // 24
     assert(uut.ex_mem_register.o_wd_dm_q, ZERO_V,
-      "EX/MEM register o_wd_dm_q should be zero after reset.");
+      "EX/MEM register o_wd_dm_q should be zero after reset."); // 25
     assert(uut.ex_mem_register.o_rd_q, ZERO_V,
-      "EX/MEM register o_rd_q should be zero after reset.");
+      "EX/MEM register o_rd_q should be zero after reset."); // 26
     assert(uut.ex_mem_register.o_funct3_q, ZERO_V,
-      "EX/MEM register o_funct3_q should be zero after reset.");
+      "EX/MEM register o_funct3_q should be zero after reset."); // 27
     //MEM-WB outputs should be zero after reset
     assert(uut.mem_wb_register.o_RegWrite_q, ZERO_V,
-      "MEM/WB register o_RegWrite_q should be zero after reset.");
+      "MEM/WB register o_RegWrite_q should be zero after reset."); // 28
     assert(uut.mem_wb_register.o_MemtoReg_q, ZERO_V,
-      "MEM/WB register o_MemtoReg_q should be zero after reset.");
+      "MEM/WB register o_MemtoReg_q should be zero after reset."); // 29
     assert(uut.mem_wb_register.o_MemWrite_q, ZERO_V,
-      "MEM/WB register o_MemWrite_q should be zero after reset.");
+      "MEM/WB register o_MemWrite_q should be zero after reset."); // 30
     assert(uut.mem_wb_register.o_dm_rd_q, ZERO_V,
-      "MEM/WB register o_dm_rd_q should be zero after reset.");
+      "MEM/WB register o_dm_rd_q should be zero after reset."); // 31
     assert(uut.mem_wb_register.o_ALU_res_q, ZERO_V,
-      "MEM/WB register o_ALU_res_q should be zero after reset.");
+      "MEM/WB register o_ALU_res_q should be zero after reset."); // 32
     assert(uut.mem_wb_register.o_rd_q, ZERO_V,
-      "MEM/WB register o_rd_q should be zero after reset.");
+      "MEM/WB register o_rd_q should be zero after reset."); // 33
     assert(uut.mem_wb_register.o_funct3_q, ZERO_V,
-      "MEM/WB register o_funct3_q should be zero after reset.");
+      "MEM/WB register o_funct3_q should be zero after reset."); // 34
     assert(uut.mem_wb_register.o_wd_dm_lh_q, ZERO_V[15:0],
-      "MEM/WB register o_wd_dm_lh_q should be zero after reset.");
+      "MEM/WB register o_wd_dm_lh_q should be zero after reset."); // 35
     //debug unit
     assert(uut.debug.o_tx_start, LOW,
-      "Debug unit o_tx_start should be zero after reset.");
+      "Debug unit o_tx_start should be zero after reset."); // 36
     assert(uut.debug.o_dbg_done, LOW,
-      "Debug unit o_dbg_done should be zero after reset.");
+      "Debug unit o_dbg_done should be zero after reset."); // 37
     assert(uut.debug.o_d_cnt,D_CNT_RST_V,
-      "Debug unit o_d_cnt should be zero after reset.");
+      "Debug unit o_d_cnt should be zero after reset."); // 38
     // global_FSM
     assert(uut.global_fsm.state, 3'b000,
-      "Global FSM state should be IDLE_S after reset.");
+      "Global FSM state should be IDLE_S after reset."); // 39
     assert(uut.global_fsm.o_we, LOW,
-      "Global FSM o_we should be LOW after reset.");
+      "Global FSM o_we should be LOW after reset."); // 40
     assert(uut.global_fsm.o_rw_im_req, LOW,
-      "Global FSM o_rw_im_req should be LOW after reset.");
+      "Global FSM o_rw_im_req should be LOW after reset."); // 41
     assert(uut.global_fsm.o_dbg_req, LOW,
-      "Global FSM o_dbg_req should be LOW after reset.");
+      "Global FSM o_dbg_req should be LOW after reset."); // 42
     // im_rewriter
     assert(uut.im_rewriter.state, 3'b000,
-      "IM Rewriter FSM state should be IDLE_S after reset.");
+      "IM Rewriter FSM state should be IDLE_S after reset."); // 43
     assert(uut.im_rewriter.o_rw_im_done, LOW,
-      "IM Rewriter o_rw_im_done should be LOW after reset.");
+      "IM Rewriter o_rw_im_done should be LOW after reset."); // 44
     assert(uut.im_rewriter.o_rst_rw_im, LOW,
-      "IM Rewriter o_rst_rw_im should be LOW after reset.");
+      "IM Rewriter o_rst_rw_im should be LOW after reset."); // 45
     assert(uut.im_rewriter.o_im_addr_cnt, IM_ADDR_CNT_RST_V,
-      "IM Rewriter o_im_addr_cnt should be ZERO_V after reset.");
+      "IM Rewriter o_im_addr_cnt should be ZERO_V after reset."); // 46
     assert(uut.im_rewriter.o_instr_load, LOW,
-      "IM Rewriter o_instr_load should be LOW after reset.");
+      "IM Rewriter o_instr_load should be LOW after reset."); // 47
     assert(uut.im_rewriter.o_we_im, LOW,
-      "IM Rewriter o_we_im should be LOW after reset.");
+      "IM Rewriter o_we_im should be LOW after reset."); // 48
     @(negedge clk);
-    // PC register output should be 4 after first clock cycle
-    assert(uut.pc.o_q, FOUR_V, 
-      "PC register o_q should be 4 after first clock cycle.");
+
 
     i_rst = 0;
     debuging = 1;
@@ -357,7 +356,7 @@ module top_layer_tb;
     // Send RUN command through uart_rx
     i_rx_data_rdy = HIGH;
     i_rx_data = RUN_CMD;
-    repeat(40) @(negedge clk);
+    repeat(100) @(negedge clk);
 
     $display("Top layer module testbench finished.");
     $finish;

@@ -47,18 +47,22 @@ module IF_ID_register
       end
     // high priority write enable
     else if(i_we) begin
-      // flush command, PC updated to ease debugging
-      if(i_IF_Flush)
+      // mid priority write enable
+      if(i_IF_ID_Write)
         begin
-          o_pc_q <= i_pc_d;
-          o_instr_q <= NOP;
+          if(i_IF_Flush) // Flush
+            begin
+              o_pc_q <= i_pc_d;
+              o_instr_q <= NOP;
+            end
+          else 
+          // Normal operation
+            begin         
+              o_pc_q <= i_pc_d;
+              o_instr_q <= i_instr_d;
+            end
         end
-      // lower priority write enable
-      else if(i_IF_ID_Write)
-        begin
-          o_pc_q <= i_pc_d;
-          o_instr_q <= i_instr_d;
-        end 
+        // stall condition; hold values
     end
   end
 endmodule

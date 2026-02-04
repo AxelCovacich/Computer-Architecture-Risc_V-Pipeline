@@ -22,7 +22,7 @@ module control
     input wire i_take_branch,
     output reg o_MemtoReg, o_RegWrite, o_MemRead, o_MemWrite, o_Halt,
       o_uses_rs1, o_uses_rs2, o_jump,
-    output reg [NB_SRC_ALUOP-1:0] o_PCSrc, o_ALUSrc, o_ALUOp
+    output reg [NB_SRC_ALUOP-1:0] o_pc_src, o_ALUSrc, o_ALUOp
   );
   
   /* BODY */
@@ -52,7 +52,7 @@ module control
   localparam ALUOP_R_DECODE = 2'b01;
   localparam ALUOP_I_DECODE = 2'b10;
   localparam ALUOP_LIU = 2'b11;
-  /* o_PCSrc possible values */
+  /* o_pc_src possible values */
   localparam PCSRC_NORMAL = 2'b00;
   // relative to PC "current value" (BEQ, BNE, and JAL)
   localparam PCSRC_RELATIVE = 2'b10;
@@ -76,7 +76,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = HIGH;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
@@ -86,11 +86,12 @@ module control
       SW:
         begin
           o_ALUSrc = ALUSRC_IMM;
-          o_MemtoReg = LOW;
+          // hack for minimalism purposes
+          o_MemtoReg = HIGH;
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = HIGH;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
@@ -105,7 +106,7 @@ module control
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = i_take_branch ? PCSRC_RELATIVE : PCSRC_NORMAL;
+          o_pc_src = i_take_branch ? PCSRC_RELATIVE : PCSRC_NORMAL;
           // a "don't care" case
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
@@ -120,7 +121,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_UJUMP;
+          o_pc_src = PCSRC_UJUMP;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
           o_uses_rs1 = HIGH;
@@ -134,7 +135,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_RELATIVE;
+          o_pc_src = PCSRC_RELATIVE;
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW;
           o_uses_rs1 = LOW;
@@ -148,7 +149,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_R_DECODE;
           o_Halt = LOW; 
@@ -163,7 +164,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           // needs further decoding in the ALU_control module
           o_ALUOp = ALUOP_I_DECODE;
           o_Halt = LOW; 
@@ -178,7 +179,7 @@ module control
           o_RegWrite = HIGH;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           o_ALUOp = ALUOP_LIU;
           o_Halt = LOW; 
           o_uses_rs1 = LOW;
@@ -193,7 +194,7 @@ module control
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           // a "don't care" case
           o_ALUOp = ALUOP_ADD;
           o_Halt = HIGH;
@@ -209,7 +210,7 @@ module control
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           // a "don't care" case
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW; 
@@ -226,7 +227,7 @@ module control
           o_RegWrite = LOW;
           o_MemRead = LOW;
           o_MemWrite = LOW;
-          o_PCSrc = PCSRC_NORMAL;
+          o_pc_src = PCSRC_NORMAL;
           // a "don't care" case
           o_ALUOp = ALUOP_ADD;
           o_Halt = LOW; 

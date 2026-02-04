@@ -12,14 +12,16 @@ module top_layer
   #(
     // number of bits of word to operate with by default
     parameter NB_WORD = 32,
+    // number of bits of a halfword to operate with by default
+    parameter NB_HW = 16,
     // number of bits of the persisted control signals, bundled
     parameter NB_PERSISTED_CTRL_SIGNALS = 8,
     // number of bits of the address inputs on registers
     parameter NB_REG_ADDR = 5,
     // number of bits of the ALU control signals ALUOp and ALUSrc
     parameter NB_ALU_CS = 2,
-    // number of bits of the PCSrc control signal
-    parameter NB_PCSRC = 2,
+    // number of bits of the pc_src control signal
+    parameter NB_PC_SRC = 2,
     // number of bits of the rs1, rs2, and rd instruction fields
     parameter NB_FIELDS = 5,
     // number of bits of the funct3 instruction field
@@ -33,9 +35,7 @@ module top_layer
     // number of bits of data received per rx, and sent per tx
     parameter NB_DATA = 8,
     // number of bits of the debug module general counter
-    parameter NB_D_CNT = 9,
-    // number of bits of a halfword to operate with by default
-    parameter NB_HW = 16
+    parameter NB_D_CNT = 9
   )
   /* MODULE I/O PORT DECLARATION */
   (
@@ -55,12 +55,12 @@ module top_layer
   localparam FW_NULL = 2'b00;
   localparam FW_EX_MEM = 2'b10;
   localparam FW_MEM_WB = 2'b01;
-  /* PCSrc possible values */
-  localparam PCSRC_NORMAL = 2'b00;
+  /* pc_src possible values */
+  localparam PC_SRC_NORMAL = 2'b00;
   // relative to PC "current value" (BEQ, BNE, and JAL)
-  localparam PCSRC_RELATIVE = 2'b10;
+  localparam PC_SRC_RELATIVE = 2'b10;
   // from the unconditional jump JALR
-  localparam PCSRC_UJUMP = 2'b11;
+  localparam PC_SRC_UJUMP = 2'b11;
   /* ALUSrc control signal possible values */
   localparam ALUSRC_REG = 2'b00;
   localparam ALUSRC_IMM = 2'b01;
@@ -91,7 +91,7 @@ module top_layer
   wire w_MemRead, w_MemtoReg, w_MemWrite, w_RegWrite, w_Halt, w_MemRead_id,
     w_MemtoReg_id, w_MemWrite_id, w_RegWrite_id, w_uses_rs1, w_uses_rs2, w_jump;
   wire [NB_ALU_CS-1:0] w_ALUSrc, w_ALUSrc_id, w_ALUOp, w_ALUOp_id;
-  wire [NB_PCSRC-1:0] w_PCSrc;
+  wire [NB_PC_SRC-1:0] w_pc_src;
   wire [NB_PERSISTED_CTRL_SIGNALS-1:0] w_mux1_i, w_mux1_o;
   // registers related
   wire [NB_WORD-1:0] w_reg_wd, w_rdata_1, w_rdata_2, w_rdata_d;
@@ -120,25 +120,20 @@ module top_layer
   /* MEM related */
   wire w_MemRead_ex_mem, w_MemtoReg_ex_mem, w_MemWrite_ex_mem,
     w_RegWrite_ex_mem;
-  wire [NB_FUNCT3-1:0] w_funct3_ex_mem;
-  wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem;
+  wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem, w_mux11_o, w_mux12_o;
   wire [NB_FIELDS-1:0] w_rd_ex_mem;
+  wire [NB_FUNCT3-1:0] w_funct3_ex_mem;
   // data_ram related
   wire w_we_dm;
   wire [NB_WORD-1:0] w_dm_rd, w_dm_debug_rd;
-  wire [NB_RAM_ADDR-1:0] w_mux12_o;
-  wire [NB_WORD-1:0] w_mux11_o;
   /* WB related */
   wire w_MemtoReg_mem_wb, w_RegWrite_mem_wb, w_MemWrite_mem_wb;
-  wire [NB_HW-1:0] w_wd_dm_lh_mem_wb;
-  wire [NB_FUNCT3-1:0] w_funct3_mem_wb;
   wire [NB_FIELDS-1:0] w_rd_mem_wb;
-  wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb;
-  // mux 7
-  wire [NB_WORD-1:0] w_mux7_o;
+  wire [NB_WORD-1:0] w_dm_rd_mem_wb, w_ARes_mem_wb, w_mux7_o;
   // ldst_aligner related
   wire w_loop_back_store;
-  wire [NB_WORD-1:0] w_reg_wd;
+  wire [NB_HW-1:0] w_wd_dm_lh_mem_wb;
+  wire [NB_FUNCT3-1:0] w_funct3_mem_wb;
   /* not part of the pipeline related */
   // global_fsm related
   wire w_rw_im_req, w_rw_im_done, w_dbg_req, w_dbg_done;
@@ -154,12 +149,12 @@ module top_layer
   /* INNATE TO THE PIPELINE MODULES AND LOGIC */
   // mux 0
   always @(*) begin
-    case(w_PCSrc)
-      PCSRC_NORMAL:
+    case(w_pc_src)
+      PC_SRC_NORMAL:
         r_pc_d = w_adder_4_o;
-      PCSRC_RELATIVE:
+      PC_SRC_RELATIVE:
         r_pc_d = w_adder_r_o;
-      PCSRC_UJUMP:
+      PC_SRC_UJUMP:
         r_pc_d = w_adder_j_o;
       // currently, shall never reach next state
       default:
@@ -199,7 +194,7 @@ module top_layer
   );
   
   // flushing (NOP introduction) logic
-  assign w_Flush = w_if_id_flush_halt | w_PCSrc[1];
+  assign w_Flush = w_if_id_flush_halt | w_pc_src[1];
   
   IF_ID_register if_id_register (
     .clk(clk),
@@ -222,14 +217,14 @@ module top_layer
     .o_pc_write(w_PCWrite),
     .o_if_id_write(w_if_id_write),
     .o_id_ex_bubble(w_id_ex_bubble),
-    .i_MemRead_id_ex(w_MemRead_id_ex),
-    .i_rd_ex_mem(w_rd_ex_mem),
-    .i_RegWrite_id_ex(w_RegWrite_id_ex),
-    .i_MemRead_ex_mem(w_MemRead_ex_mem),
     .i_MemRead(w_MemRead),
     .i_MemWrite(w_MemWrite),
     .i_MemWrite_id_ex(w_MemWrite_id_ex),
     .i_funct3_id_ex(w_funct3_id_ex),
+    .i_MemRead_id_ex(w_MemRead_id_ex),
+    .i_rd_ex_mem(w_rd_ex_mem),
+    .i_RegWrite_id_ex(w_RegWrite_id_ex),
+    .i_MemRead_ex_mem(w_MemRead_ex_mem),
     .i_jump(w_jump)
   );
   
@@ -254,7 +249,7 @@ module top_layer
     .o_Halt(w_Halt),
     .o_uses_rs1(w_uses_rs1),
     .o_uses_rs2(w_uses_rs2),
-    .o_PCSrc(w_PCSrc),
+    .o_pc_src(w_pc_src),
     .o_ALUSrc(w_ALUSrc),
     .o_ALUOp(w_ALUOp),
     .o_jump(w_jump)
@@ -475,27 +470,22 @@ module top_layer
     .i_rd_d(w_rd_id_ex),
     .o_rd_q(w_rd_ex_mem)
   );
-
+  
+  // write enable logic on data_ram
+  assign w_we_dm = w_we &
+    ((w_MemWrite_ex_mem & w_funct3_ex_mem[1]) | w_loop_back_store);
+  
   // mux 11
   assign w_mux11_o = w_loop_back_store ? w_reg_wd : w_wd_dm_ex_mem;
-
-  // mux 12 
-  assign w_mux12_o = w_loop_back_store ? w_ARes_mem_wb[7:2] : w_ARes_ex_mem[7:2];
-
-  // and MemWrite Funct3[1]
-  assign w_and1_o = w_MemWrite_ex_mem & w_funct3_ex_mem[1];
   
-  // OR and1 loopback store
-  assign w_or_and1_lbs_o = w_and1_o | w_loop_back_store;
-
-  // enable and
-  assign w_we_dm = w_we & w_or_and1_lbs_o;
+  // mux 12
+  assign w_mux12_o = w_loop_back_store ? w_ARes_mem_wb : w_ARes_ex_mem;
   
   data_RAM data_ram (
     .clk(clk),
     .i_we(w_we_dm),
     // RAM addresses per word (64 entries)
-    .i_data_addr_a(w_mux12_o),
+    .i_data_addr_a(w_mux12_o[7:2]),
     .i_data_addr_b(w_d_cnt[7:2]),
     .i_data_a(w_mux11_o),
     .o_data_a(w_dm_rd),
@@ -509,9 +499,9 @@ module top_layer
     .i_RegWrite_d(w_RegWrite_ex_mem),
     .i_MemtoReg_d(w_MemtoReg_ex_mem),
     .i_MemWrite_d(w_MemWrite_ex_mem),
-    .o_MemWrite_q(w_MemWrite_mem_wb),
     .o_RegWrite_q(w_RegWrite_mem_wb),
     .o_MemtoReg_q(w_MemtoReg_mem_wb),
+    .o_MemWrite_q(w_MemWrite_mem_wb),
     .i_dm_rd_d(w_dm_rd),
     .o_dm_rd_q(w_dm_rd_mem_wb),
     .i_ALU_res_d(w_ARes_ex_mem),
@@ -526,8 +516,7 @@ module top_layer
   
   // mux 7
   assign w_mux7_o = w_MemtoReg_mem_wb ? w_dm_rd_mem_wb : w_ARes_mem_wb;
-
-  // ldst_aligner
+  
   ldst_aligner ldst_aligner (
     .i_reg_wd(w_mux7_o),
     .i_MemtoReg(w_MemtoReg_mem_wb),
@@ -535,16 +524,16 @@ module top_layer
     .i_funct3(w_funct3_mem_wb),
     .i_wd_dm_lh(w_wd_dm_lh_mem_wb),
     .i_byte_n(w_ARes_mem_wb[1:0]),
-    .o_loop_back_store(w_loop_back_store),
-    .o_reg_wd(w_reg_wd)
+    .o_reg_wd(w_reg_wd),
+    .o_loop_back_store(w_loop_back_store)
   );
   
   /* MODULES THAT CONTROL AND READ THE PIPELINE */
   global_FSM global_fsm (
     .clk(clk),
     .i_rst(i_rst),
-    .i_rx_data(w_rx_data),
-    .i_rx_data_rdy(w_rx_data_rdy),
+    .i_rx_data(i_rx_data),
+    .i_rx_data_rdy(i_rx_data_rdy),
     .i_halt_left(w_halt_left),
     .o_we(w_we),
     .o_rw_im_req(w_rw_im_req),
@@ -552,7 +541,7 @@ module top_layer
     .o_dbg_req(w_dbg_req),
     .i_dbg_done(w_dbg_done)
   );
-  
+
   IM_rewriter im_rewriter (
     .clk(clk),
     .i_rst(i_rst),
@@ -613,10 +602,10 @@ module top_layer
     .i_RegWrite_mem_wb(w_RegWrite_mem_wb),
     .i_MemtoReg_mem_wb(w_MemtoReg_mem_wb),
     .i_MemWrite_mem_wb(w_MemWrite_mem_wb),
-    .i_rd_mem_wb(w_rd_mem_wb),
-    .i_funct3_mem_wb(w_funct3_mem_wb),
     .i_dm_rd_mem_wb(w_dm_rd_mem_wb),
     .i_ARes_mem_wb(w_ARes_mem_wb),
+    .i_funct3_mem_wb(w_funct3_mem_wb),    
+    .i_rd_mem_wb(w_rd_mem_wb),
     .i_wd_dm_lh_mem_wb(w_wd_dm_lh_mem_wb),
     // owned
     .o_d_cnt(w_d_cnt)

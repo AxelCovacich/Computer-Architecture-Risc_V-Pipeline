@@ -70,7 +70,7 @@ module ldst_aligner
   
   /* RTL */
   always @(*) begin
-    if(i_MemtoReg) begin
+    if(i_MemtoReg & !i_MemWrite) begin
       // a load instruction
       case(i_funct3)
         FUNCT3_LB:

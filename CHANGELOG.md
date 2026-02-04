@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.7] - 2026-02-04
+
+## Added
+
+- Added tests programs to run with their associated .coe files.
+
+## Fixed
+
+- Fixed bugs associated with flush when stalling, branching with stalling, and stores in ldst_alligner. Fixed top_layer version that was missing.
+
+## Changed
+
+- If else condition on IF/ID register updated to give stall priority over flush, and flush priority over normal operation.
+- Control signal MemtoReg on store instructions is high to select the right input from last mux7. Condition updated in ldst_alligner to select store or load.
+
+
 ## [3.12.0-beta.6.1] - 2026-02-02
 
 ## Fixed
