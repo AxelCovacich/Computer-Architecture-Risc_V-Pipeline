@@ -10,7 +10,7 @@
 module halt
   /* MODULE I/O PORT DECLARATION */
   (
-    input wire clk, i_rst, i_Halt,
+    input wire clk, i_rst, i_Halt, i_we,
     output reg o_if_id_flush_halt, o_halt_left
   );
   
@@ -41,7 +41,7 @@ module halt
       // reset all output registers
       o_if_id_flush_halt <= LOW;
       o_halt_left <= LOW;
-    end else begin
+    end else if(i_we) begin
       case(state)
         IDLE_S:
           begin

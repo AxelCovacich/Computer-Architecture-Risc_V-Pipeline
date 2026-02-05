@@ -235,6 +235,7 @@ module top_layer
     .clk(clk),
     .i_rst(w_halt_rst),
     .i_Halt(w_Halt),
+    .i_we(w_we),
     .o_if_id_flush_halt(w_if_id_flush_halt),
     .o_halt_left(w_halt_left)
   );
