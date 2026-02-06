@@ -184,11 +184,9 @@ module top_layer
   
   instr_RAM instr_ram (
     .clk(clk),
-    // WARNING: Hardwired for now
     .i_we(w_we_im),
     // RAM addresses per word (64 entries)
     .i_instr_addr(w_im_addr),
-    // WARNING: Hardwired for now
     .i_instr(w_wd_im),
     .o_instr(w_instr)
   );
@@ -533,8 +531,8 @@ module top_layer
   global_FSM global_fsm (
     .clk(clk),
     .i_rst(i_rst),
-    .i_rx_data(i_rx_data),
-    .i_rx_data_rdy(i_rx_data_rdy),
+    .i_rx_data(w_rx_data),
+    .i_rx_data_rdy(w_rx_data_rdy),
     .i_halt_left(w_halt_left),
     .o_we(w_we),
     .o_rw_im_req(w_rw_im_req),

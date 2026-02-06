@@ -43,6 +43,12 @@ module top_layer_tb;
   localparam STEP_CMD = 8'b10100101;
   localparam RUN_CMD = 8'b01011010;
   localparam RW_IM_CMD = 8'b00111100;
+  localparam INSTRUCTION_1 = 32'b00000000010100000000000010010011;
+  localparam INSTRUCTION_2 = 32'b00000000010000000000000100010011;
+  localparam INSTRUCTION_3 = 32'b00000000001100000000000110010011;
+  localparam INSTRUCTION_4 = 32'b00000000001000000000001000010011;
+  localparam INSTRUCTION_5 = 32'b00000000000100000000001010010011;
+  localparam HALT_INSTRUCTION = 32'b00000000000000000000000000001011; // HALT instruction
   // variables to use on TVG
   integer assert_n = -1;
   integer instr_cnt = 0;
@@ -360,206 +366,163 @@ module top_layer_tb;
     i_rx_data = ZERO_V[NB_BYTE-1:0];
     repeat(3000000) @(negedge clk);
 
-    // send another Step command through uart_rx
+    while(uut.global_fsm.i_halt_left == LOW) begin
+      // send another Step command through uart_rx
+      i_rx_data_rdy = HIGH;
+      i_rx_data = STEP_CMD;
+      repeat(10) @(negedge clk);
+      i_rx_data_rdy = LOW;
+      i_rx_data = ZERO_V[NB_BYTE-1:0];
+      //wait for debug done
+      repeat(3000000) @(negedge clk);
+    end
+
+    // IM Rewriter test: send RW_IM command through uart_rx
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
+    i_rx_data = RW_IM_CMD;
+
+    repeat(10) @(negedge clk);
+
+    i_rx_data_rdy = LOW;
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_1[NB_BYTE-1:0];
+    i_rx_data_rdy = HIGH;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_1[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_1[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_1[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(10) @(negedge clk);
 
-     // send another Step command through uart_rx
+    i_rx_data = INSTRUCTION_2[NB_BYTE-1:0];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_2[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_2[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-     // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_2[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(10) @(negedge clk);
 
-     // send another Step command through uart_rx
+    i_rx_data = INSTRUCTION_3[NB_BYTE-1:0];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_3[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_3[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_3[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(10) @(negedge clk);
 
-    // send another Step command through uart_rx
+    i_rx_data = INSTRUCTION_4[NB_BYTE-1:0];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_4[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_4[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_4[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(10) @(negedge clk);
 
-    // send another Step command through uart_rx
+    i_rx_data = INSTRUCTION_5[NB_BYTE-1:0];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_5[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_5[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = INSTRUCTION_5[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(10) @(negedge clk);
 
-    // send another Step command through uart_rx
+    i_rx_data = HALT_INSTRUCTION[NB_BYTE-1:0];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = HALT_INSTRUCTION[2*NB_BYTE-1:NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = HALT_INSTRUCTION[3*NB_BYTE-1:2*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
-
-    // send another Step command through uart_rx
+    repeat(10) @(negedge clk);
+    i_rx_data = HALT_INSTRUCTION[4*NB_BYTE-1:3*NB_BYTE];
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
-    repeat(3000000) @(negedge clk);
+    repeat(20) @(negedge clk);
 
-    // send another Step command through uart_rx
+    
+    i_rst = 1;
+    repeat(10) @(negedge clk);
+    i_rst = 0;
+    //wait for debug
+    repeat(3000000) @(negedge clk);
+    // Send Run command through uart_rx
+    i_rx_data = RUN_CMD;
     i_rx_data_rdy = HIGH;
-    i_rx_data = STEP_CMD;
     repeat(10) @(negedge clk);
     i_rx_data_rdy = LOW;
-    i_rx_data = ZERO_V[NB_BYTE-1:0];
     repeat(3000000) @(negedge clk);
-
     $display("Top layer module testbench finished.");
     $finish;
   end
