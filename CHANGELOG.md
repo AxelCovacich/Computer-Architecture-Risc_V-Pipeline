@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.9] - 2026-02-06
+
+## Added
+
+- Added modified copy of top_layer for testing purposes.
+
+## Changed
+
+- Modified test for top_layer that runs a program with STEPs, rewrites IM, and runs it.
+
+## Fixed
+
+- Fixed wiring on top_layer, global_FSM, that was intended for testing purposes.
+
 ## [3.12.0-beta.8] - 2026-02-05
 
 ## Changed 
