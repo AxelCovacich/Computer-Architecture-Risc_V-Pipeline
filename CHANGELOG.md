@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.10] - 2026-03-05
+
+### Changed
+
+- Updated displayed version on ext app.
+- Added comments to `IF_ID_register.v` for clarity.
+- Changed how mux 12 works in `top_layer.v` so it makes sense with how the mux 8 works, as they are analogous.
+
+
 ## [3.12.0-beta.9] - 2026-02-06
 
 ## Added
@@ -20,17 +29,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed wiring on top_layer, global_FSM, that was intended for testing purposes.
 
+
 ## [3.12.0-beta.8] - 2026-02-05
 
 ## Changed 
 
 - Added write enable input in halt module to stop between step commands. Top layer connection updated.
 
+
 ## [3.12.0-beta.7.1] - 2026-02-04
 
-## Fix
+## Fixed
 
 - Typo in Test3, out of range value on addi instruction.
+
 
 ## [3.12.0-beta.7] - 2026-02-04
 
@@ -54,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added missing connections on hazard_detection unit from control signals and missing MemWrite output on MEM/WB register.
 
+
 ## [3.12.0-beta.6] - 2026-01-31
 
 ## Added
@@ -65,11 +78,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implemented new output on control module for hazard_detection unit to consume on jump related stalls. Modules top_layer, control and hazard_detection updated.
 - Testbench for top_layer updated.
 
+
 ## [3.12.0-beta.5.2] - 2026-01-30
 
 ## Fixed
 
 - Hotfix: wire sizes on muxes11 and 12 fixed.
+
 
 ## [3.12.0-beta.5.1] - 2026-01-30
 
@@ -77,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added missing word size on top_layer mux7 wire.
 - Changed connections on top_layer_tb to simulate uart rx command inputs.
+
 
 ## [3.12.0-beta.5] - 2026-01-30
 
@@ -88,11 +104,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Implemented missing connections on top_layer module.
 
+
 ## [3.12.0-beta.4] - 2026-01-23
 
 ### Added
 
 - Tests for IM_rewriter_tb, debug, and global_FSM implemented.
+
 
 ## [3.12.0-beta.3] - 2026-01-19
 
@@ -104,6 +122,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tests for ALU_4_op_tb, ALU_control, control, data_RAM updated. 
 
+
 ## [3.12.0-beta.2] - 2026-01-15
 
 ### Added
@@ -113,6 +132,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Tests for IF_ID_register, ID_EX_register, EX_MEM_register, MEM_WB_register and PC modules updated.
+
 
 ## [3.12.0-beta.1] - 2026-01-04
 

@@ -120,7 +120,8 @@ module top_layer
   /* MEM related */
   wire w_MemRead_ex_mem, w_MemtoReg_ex_mem, w_MemWrite_ex_mem,
     w_RegWrite_ex_mem;
-  wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem, w_mux11_o, w_mux12_o;
+  wire [NB_WORD-1:0] w_ARes_ex_mem, w_wd_dm_ex_mem, w_mux11_o;
+	wire [NB_RAM_ADDR-1:0] w_mux12_o;
   wire [NB_FIELDS-1:0] w_rd_ex_mem;
   wire [NB_FUNCT3-1:0] w_funct3_ex_mem;
   // data_ram related
@@ -478,13 +479,13 @@ module top_layer
   assign w_mux11_o = w_loop_back_store ? w_reg_wd : w_wd_dm_ex_mem;
   
   // mux 12
-  assign w_mux12_o = w_loop_back_store ? w_ARes_mem_wb : w_ARes_ex_mem;
+  assign w_mux12_o = w_loop_back_store ? w_ARes_mem_wb[7:2] : w_ARes_ex_mem[7:2];
   
   data_RAM data_ram (
     .clk(clk),
     .i_we(w_we_dm),
     // RAM addresses per word (64 entries)
-    .i_data_addr_a(w_mux12_o[7:2]),
+    .i_data_addr_a(w_mux12_o),
     .i_data_addr_b(w_d_cnt[7:2]),
     .i_data_a(w_mux11_o),
     .o_data_a(w_dm_rd),

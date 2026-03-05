@@ -3,7 +3,7 @@ class App < FXApp
 
   include Fonts
 
-  VERSION = '3.11.0-alpha'.freeze
+  VERSION = '3.12.0-alpha'.freeze
   ICON_PATH = "#{File.dirname(File.dirname(File.dirname(__FILE__)))}/data/icon.png".freeze
 
   attr_reader :icon, :fonts, :main_window
