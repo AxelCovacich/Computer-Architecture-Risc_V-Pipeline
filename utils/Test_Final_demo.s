@@ -66,12 +66,15 @@ demo_func:
 # =============================
 error:
         addi x9, x0, -1           # ERROR
-        jal  x0, error            # loop infinito
+        jal  x0, end
 
-        # -------------------------
-        # SUCCESS
-        # -------------------------
+# -------------------------
+# SUCCESS
+# -------------------------
         
 success:
         addi x9, x0, 1            # SUCCESS
+
+end:
+        addi x24, x0, 1           # marcador de fin
         halt                      # stop the program

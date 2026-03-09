@@ -19,6 +19,5 @@ branch2:
     beq x2, x7, end      # branch tomado (flush)
     add x3, x0, x0       # No se ejecuta
 end:
-    # Loop 
-    beq x0, x0, end      # branch a sí mismo
+    addi x9, x0, 1       # marcador de exito
     halt                 # stop the program

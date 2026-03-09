@@ -28,10 +28,7 @@
         bne  x7, x8, error
 
         # Fin exitoso
-success:
-        addi x9, x0, 1           # marcador de éxito
-        bne  x0, x9, success         # loop infinito
-        jal  x0, error
+        jal  x0, success
 
 # ----------------------------
 # Función de prueba
@@ -45,6 +42,11 @@ func:
 # ----------------------------
 error:
         addi x9, x0, -1          # marcador de error
-        jal  x0, error           # loop infinito
+        jal x0, end
 
-        halt                     # stop the program
+success:
+        addi x9, x0, 1           # marcador de éxito
+
+end:
+        addi x10, x0, 1          # marcador de fin
+        halt                     # stop

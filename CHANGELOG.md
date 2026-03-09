@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.12] 2026-03-09
+
+### Added
+
+- Details and expected results for each program in README.
+
+### Changed
+
+- Example programs in utils modified to always reach end of program, halt, instead of infinte loop.
+
 ## [3.12.0-beta.11] 2026-03-09
 
 ### Added
