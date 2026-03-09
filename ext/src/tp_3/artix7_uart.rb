@@ -5,11 +5,11 @@
 class Artix7UART
   
   # comm related
-  DEFAULT_PORT = 'COM7'.freeze
+  DEFAULT_PORT = 'COM6'.freeze
   BAUD_RATE = 19200
   # tx commands
-  RUN_CMD_CODE = 165
-  STEP_CMD_CODE = 90
+  STEP_CMD_CODE = 165
+  RUN_CMD_CODE = 90
   IM_RW_CMD_CODE = 60
   # single bit states
   HIGH = 1
@@ -21,6 +21,8 @@ class Artix7UART
   N_BYTES_PER_WORD = 4
   # others
   DEBUGGING_BYTES_TO_RCV = 435
+  APPROX_RCV_FRAME_TIMING = 0.23
+  RCV_FRAME_TIMEOUT = APPROX_RCV_FRAME_TIMING * 2
   BIT_MASKS = [1, 2, 4, 8, 16, 32, 64, 128].freeze
   
   # @param rv32 [RV32]
@@ -40,7 +42,8 @@ class Artix7UART
     @serial.write([RUN_CMD_CODE].pack('C'))
     # mirror FPGA state locally
     @rv32.pristine = false
-    @rv32.halt_left = true
+    # probably @rv32.halt_left (unless there's an infinite loop in the running program), but that's discovered through the incoming debugging data automatically
+    true
   end
 
   # @return [Boolean] false on being unable to connect to the FPGA
@@ -52,8 +55,7 @@ class Artix7UART
     @serial.write([STEP_CMD_CODE].pack('C'))
     # mirror FPGA state locally
     @rv32.pristine = false
-    # we won't know until all the debugging data is received
-    @rv32.halt_left = nil
+    # we won't know if @rv32.halt_left until the incoming debugging data frame is received
     true
   end
   
@@ -88,13 +90,58 @@ class Artix7UART
     # if can't connect to the board, do nothing
     return false if !try_connection()
     @rx_frame ||= []
-    @rx_frame << @serial.getbyte()
+    # next call is non-blocking, hence the workaround
+    begin
+      while(!(byte = @serial.getbyte()))
+        # hold for FPGA to start sending debugging data
+        sleep(0.1)
+      end
+    rescue RubySerial::Error => e
+      # expected when closing the main window as the main thread uses #disconnect(); terminate this non-main thread
+      if(e.message == 'ERROR_INVALID_HANDLE')
+        exit(true)
+      # this is usually thrown on board manual disconnection
+      elsif(e.message == 'ERROR_ACCESS_DENIED' || e.message == 'RubySerial::Error')
+        disconnect(false)
+        # clear possible partial frame
+        @rx_frame.clear()
+        return false
+      else
+        raise e
+      end
+    end
+    @rx_frame << byte
   end
   
   # This method shall be called after #check_rx_buffer(), they work in tandem. This method doesn't check for an active connection.
   def receive_debugging_data
     # receive the rest of the frame
-    (DEBUGGING_BYTES_TO_RCV - 1).times {@rx_frame << @serial.getbyte()}
+    Timeout.timeout(RCV_FRAME_TIMEOUT, Timeout::Error, 'Timeout achieved to receive debugging frame. Discarding partial frame.') do
+      while(@rx_frame.length() != (DEBUGGING_BYTES_TO_RCV))
+        begin
+          # next call is non-blocking, hence the workaround
+          while(!(byte = @serial.getbyte()))
+            # minimum hold time for UART rx buffer to receive a byte
+            sleep(0.01)
+          end
+        rescue RubySerial::Error => e
+          # expected when closing the main window as the main thread uses #disconnect(); terminate this non-main thread
+          if(e.message == 'ERROR_INVALID_HANDLE')
+            exit(true)
+            # this is usually thrown on board manual disconnection  
+          elsif(e.message == 'ERROR_ACCESS_DENIED' || e.message == 'RubySerial::Error')
+            disconnect(false)
+            # clear partial frame
+            @rx_frame.clear()
+            return
+          else
+            raise e
+          end  
+        end
+        @rx_frame << byte
+      end
+    end
+    
     # aux lambda to decode a word
     dw = ->(bytes) {(bytes.reverse.inject('') {|s, b| s << (BYTE_FMT % b)}).to_i(2)}
     # then decode
@@ -125,6 +172,8 @@ class Artix7UART
     # bits 0, 1, and 2 used for funct3
     stage[:funct3] = (ub & 0b00000111)
     stage[:funct7_5] = (ub & BIT_MASKS[3]) != 0 ? HIGH : LOW
+    # to not send another byte just for this flag, it's sent embedded between other data
+    @rv32.halt_left = (ub & BIT_MASKS[4]) != 0 ? true : false
     stage[:rs1] = @rx_frame[30]
     stage[:rs2] = @rx_frame[31]
     stage[:rd] = @rx_frame[32]
@@ -164,17 +213,30 @@ class Artix7UART
     @rx_frame[179...DEBUGGING_BYTES_TO_RCV].each_slice(N_BYTES_PER_WORD).with_index do |bytes_tuple, index|
       @rv32.d_mem[index] = dw.call(bytes_tuple)
     end
+    # set to discover if the RV32 is in a pristine state
+    @rv32.pristine = nil
     # cleaning
-    @rx_frame.clear
+    @rx_frame.clear()
+    
+  # too much time passed awaiting for the full debugging data frame  
+  rescue Timeout::Error => e
+    warn(e.message)
+    # discard partial frame
+    @rx_frame.clear()
   end
 
+  # @param kill_non_main_threads [Boolean] pass `false` here if you are not terminating the entire app
   # Tries to terminate a possible active communication with the FPGA.
-  def disconnect
-    if(@serial && !@serial.closed?)
-      @serial.close()
-      # if there's an active @serial, there's an active rx thread too, kill it to prevent reconnection before exiting
-      Thread.list.each {|t| t.kill() unless t == Thread.main()}
-      puts("SUCCESS: Connection successfully ended with #{DEFAULT_PORT}.")
+  # This method can be accessed by the "UART rx" thread, and the "UART tx" one (the one that send commands), hence proper sync is performed to evade race conditions.
+  def disconnect(kill_non_main_threads = true)
+    @mutex ||= Mutex.new()
+    @mutex.synchronize do
+      if(@serial && !@serial.closed?)
+        @serial.close()
+        # if there's an active @serial, there's an active rx thread too, kill it to prevent reconnection before exiting
+        Thread.list.each {|t| t.kill() unless t == Thread.main()} if kill_non_main_threads
+        puts("SUCCESS: Connection successfully ended with #{DEFAULT_PORT}.")
+      end
     end
   end
 
@@ -184,9 +246,8 @@ class Artix7UART
   # Tries to establish communication with the FPGA through the UART-USB *DEFAULT_PORT*. 
   # This method can be accessed by the "UART rx" thread, and the "UART tx" one (the one that send commands), hence proper sync is performed to evade race conditions.
   def try_connection
-    # this method's semaphore
-    @tcm ||= Mutex.new()
-    @tcm.synchronize do
+    @mutex ||= Mutex.new()
+    @mutex.synchronize do
       if(@serial && !@serial.closed?)
         true
       else

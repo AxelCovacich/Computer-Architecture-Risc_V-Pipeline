@@ -29,4 +29,4 @@
     srl x19, x17, x18         # x19 = x17 >> x18 (logical)   = 0x3FFFFFF0
     sra x20, x17, x18         # x20 = x17 >>> x18 (arithmetic) = 0xFFFFFFF0 (-16)
 
-    HALT    
+    halt                    # stop the program

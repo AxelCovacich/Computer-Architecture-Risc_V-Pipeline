@@ -571,6 +571,7 @@ module top_layer
     // ID
     .i_pc_if_id(w_pc_if_id),
     .i_instr_if_id(w_instr_if_id),
+    .i_halt_left(w_halt_left),
     .i_rdata_d(w_rdata_d),
     // EX
     .i_RegWrite_id_ex(w_RegWrite_id_ex),

@@ -63,4 +63,4 @@
     lh x22, 2(x2)
     lw x24, 0(x2)
 
-
+    halt                        # stop the program

@@ -21,3 +21,4 @@ branch2:
 end:
     # Loop 
     beq x0, x0, end      # branch a sí mismo
+    halt                 # stop the program

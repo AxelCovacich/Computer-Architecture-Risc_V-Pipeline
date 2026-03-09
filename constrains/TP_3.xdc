@@ -1,4 +1,4 @@
-# master reset
+# master reset; BTN1
 set_property PACKAGE_PIN B18 [get_ports i_rst]
 set_property IOSTANDARD LVCMOS33 [get_ports i_rst]
 set_property PULLTYPE PULLDOWN [get_ports i_rst]

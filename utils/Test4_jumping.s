@@ -46,3 +46,5 @@ func:
 error:
         addi x9, x0, -1          # marcador de error
         jal  x0, error           # loop infinito
+
+        halt                     # stop the program

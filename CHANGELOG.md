@@ -6,6 +6,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.11] 2026-03-09
+
+### Added
+
+- Minor clarification comments on certain files.
+
+### Changed
+
+- `docs/instructions_to_implement.xlsx`, second tab, to reflect the addition of the "halt_left" flag on the debugging data frame.
+- `utils/*.{coe,s}` files in order to add a final HALT required instruction. Some of these files need review yet.
+
+#### Ruby
+
+- Updated displayed version on ext app.
+- Changed default path to COE file to load through the "IM_RW" button.
+- Improved GUI response through `MainWindow#force_immediate_gui_refresh()`.
+- Improved GUI response when receiving a debugging data frame.
+- Now when you load a program to the RV32 through IM_RW, an information box appears showing you success (will show a warning/error message if something has gone sideways).
+
+### Fixed
+
+#### Verilog
+
+- We realized that there's no way to "figure it out" in the ext app, through inspecting the last debugging data frame, if a HALT instruction has left the RV32 pipeline. Due to this, we added that information as part of the debugging data frame. On the Verilog side, files changed: `src/retail/debug.v` and `src/retail/top_layer.v`.
+- `src/retail/debug.v` now sets a sync restart value for `o_tx_data` as a safety measure, recommended by Linter (Vivado).
+
+#### Ruby
+
+- GUI box where the register values are shown was slightly expanded to show high/long values correctly.
+- Fixed glitch on "IM_RW" button.
+- Fixed glitch in the "receiving debug data" alerter. It was wrongly turned on, at certain points.
+- `MainWindow#finished_busy()` can be called by non-main threads, and as it deals with the GUI, everything must be embraced by a **chore**.
+- `Artix7UART::STEP_CMD_CODE` and `Artix7UART::RUN_CMD_CODE` had their values swapped.
+- If a **HALT instruction left** the RV32 pipeline is no longer discovered through magical inspections, but received explicitely in a debugging data frame. Everything regarded was changed to work with this new way.
+- On the other hand, if the RV32 system is in a **pristine** state or not, is now discovered through magical inspections (most of the time we inspect the last debugging data frame; the rest of the time is hardcoded when you do an IM_RW; on unknown state, is assumed pristine). This in an improvement that fixes some mismatches found.
+- Many fixes have been implemented to deal with UART matters. We found out that `Serial#getbyte()` is non-blocking. Workarounds have been made to deal with this matter; and robustness was built on top of the workarounds to deal with matters as board disconnection at random points (even in the middle of transmitting a debugging data frame), killing the program with the connection still open, etc.
+- A case where different threads may conflict (race condition) was detected (in `Artix7UART#disconnect()`), and the proper mutex was applied.
+
+
 ## [3.12.0-beta.10] - 2026-03-05
 
 ### Changed

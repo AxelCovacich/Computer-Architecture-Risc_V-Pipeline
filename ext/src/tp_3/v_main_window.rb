@@ -56,7 +56,7 @@ module Fox; class MainWindow < FXMainWindow
     h_4 = FXHorizontalFrame.new(gb_2, padding: 0)
     m_0 = FXMatrix.new(h_4, 2, opts: MATRIX_BY_COLUMNS, padTop: 0, vSpacing: 0, hSpacing: 12)
     RV32::N_REGISTERS.times do |i|
-      h = FXHorizontalFrame.new(m_0, LAYOUT_FIX_WIDTH, padding: 0, width: 82)
+      h = FXHorizontalFrame.new(m_0, LAYOUT_FIX_WIDTH, padding: 0, width: 84)
       FXLabel.new(h, "x#{i}:", opts: LABEL_NORMAL) {|w| w.font = @app.fonts[:bold]}
       FXLabel.new(h, '-', opts: LABEL_NORMAL, padRight: 0) {|w| w.connect(SEL_UPDATE, method(:update_register))}
       Painter.paint(Painter::MAIN_COLOR, h, *h.children)
@@ -120,7 +120,14 @@ module Fox; class MainWindow < FXMainWindow
     end
     @buttons << FXButton.new(v_12, '&IM_RW', opts: BUTTON_NORMAL|LAYOUT_FILL_X) do |w|
       # functionality
-      w.connect(SEL_UPDATE) {|sender, selector, data| (!@busy && (@rv32.pristine || @rv32.halt_left)) ? sender.enable : sender.disable; 1}
+      w.connect(SEL_UPDATE) do |sender, selector, data|
+        # this delayed action prevents glitches on the button
+        @app.addChore do |sender, selector, data|
+          (!@busy && (@rv32.pristine || @rv32.halt_left)) ? w.enable : w.disable
+          1
+        end
+        0
+      end
       w.connect(SEL_COMMAND, method(:tx_im_rw_cmd))
     end
     # right part
@@ -135,7 +142,7 @@ module Fox; class MainWindow < FXMainWindow
       w.backColor = FXColor::White
       w.tipText = 'COE path'
       w.helpText = 'Write the *.coe file path here, that shall be used for IM_RW.'
-      w.text = Dir.pwd()
+      w.text = File.join(File.dirname(Dir.pwd()), 'utils', 'RV32I_7_base_instrs_example.coe')
     end
     
     # when possible, start the thread that listens for UART rx data
@@ -146,22 +153,30 @@ module Fox; class MainWindow < FXMainWindow
                   gb_6, h_8, v_11, h_9, v_12, v_13, h_10, h_11)
   end
 
-  # @param action [Symbol] one of :rdd (receiving debug data) or :ri (rewriting IMEM)
+  # @param action [Symbol] one of :rdd (receiving debug data), :ri (rewriting IMEM), or :none
   # Disables the ability to press buttons, and shows a "wait cursor".
   def reflect_busy(action)
     @busy = true
-    @buttons.each {|b| b.disable}
-    instance_variable_get("@l_#{action}").backColor = Painter::BLUE
-    @app.beginWaitCursor()
+    # this method can be called not from the main thread, and only the main thread perform actions on the GUI, hence invoke a chore
+    @app.addChore do |sender, selector, data|
+      @buttons.each {|b| b.disable}
+      instance_variable_get("@l_#{action}").backColor = Painter::BLUE unless action == :none
+      @app.beginWaitCursor()
+      force_immediate_gui_refresh()
+    end
   end
 
   # Enables the ability to press buttons (given other conditions), and re-stablish the normal cursor.
   def finished_busy
-    @l_rdd.backColor = Painter::LABELS_DEFAULT_COLOR
-    @l_ri.backColor = Painter::LABELS_DEFAULT_COLOR
-    @busy = false
-    @buttons.each {|b| b.enable}
-    @app.endWaitCursor()
+    # this method can be called not from the main thread, and only the main thread perform actions on the GUI, hence invoke a chore
+    @app.addChore do |sender, selector, data|
+      @l_rdd.backColor = Painter::LABELS_DEFAULT_COLOR
+      @l_ri.backColor = Painter::LABELS_DEFAULT_COLOR
+      @busy = false
+      @buttons.each {|b| b.enable}
+      @app.endWaitCursor()
+      force_immediate_gui_refresh()
+    end
   end
 
   private
@@ -239,6 +254,15 @@ module Fox; class MainWindow < FXMainWindow
     1
   end
 
+  # Can be called from non-main threads, and hence an indirect command must be used, as the main thread is the only one able to deal with the GUI.
+  def force_immediate_gui_refresh
+    @app.addTimeout(0) do |sender, selector, data|
+      self.update()
+      self.repaint()
+      1
+    end
+  end
+  
 =begin
   OTHERS
 =end  
@@ -255,6 +279,8 @@ module Fox; class MainWindow < FXMainWindow
         if(@artix7_uart.check_rx_buffer)
           reflect_busy(:rdd)
           @artix7_uart.receive_debugging_data
+          # some things have to be recalculated ASAP, as the "HALT left" state
+          @app.addTimeout(0) {|sender, selector, data| self.forceRefresh(); 1}
           finished_busy()
         else
           # hold for FPGA being plugged in
@@ -272,7 +298,7 @@ module Fox; class MainWindow < FXMainWindow
     if(!@artix7_uart.public_send("tx_#{cmd}_cmd"))
       @app.addChore {|sender, selector, data| FXMessageBox.warning(self, MBOX_OK, 'Warning', 'Unexistent connection with the FPGA.')}
     else
-      reflect_busy(:rdd)
+      reflect_busy(:none)
       # sleep enough time (actual calc is < 2 ms, given default values) for the "UART rx" thread to grab the "business"
       @app.addTimeout(100) {|sender, selector, data| finished_busy()}
     end
@@ -287,7 +313,8 @@ module Fox; class MainWindow < FXMainWindow
   def tx_im_rw_cmd(sender, selector, data)
     begin
       # just in case, arrange Windows path for Ruby convenience; this call might throw IOError exception
-      instructions = COEInterpreter.parse(@tf.text.gsub('\\', '/'))
+      coe_path = @tf.text.gsub('\\', '/')
+      instructions = COEInterpreter.parse(coe_path)
       # safe from exception, reached next line
       reflect_busy(:ri)
       # heavy duty task, must be done on another thread to avoid starvation of the GUI
@@ -300,6 +327,9 @@ module Fox; class MainWindow < FXMainWindow
           end
         rescue => e
           @app.addTimeout(0) {|sender, selector, data| FXMessageBox.error(self, MBOX_OK, 'Error', e.message)}
+        else
+          # success
+          @app.addChore {|sender, selector, data| FXMessageBox.information(self, MBOX_OK, 'Info', "\"#{File.basename(coe_path)}\" successfully loaded.")}
         ensure
           @app.addTimeout(0) {|sender, selector, data| finished_busy()}
         end

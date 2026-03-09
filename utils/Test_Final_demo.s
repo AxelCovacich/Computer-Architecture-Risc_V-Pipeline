@@ -74,4 +74,4 @@ error:
         
 success:
         addi x9, x0, 1            # SUCCESS
-                                  # Halt
+        halt                      # stop the program
