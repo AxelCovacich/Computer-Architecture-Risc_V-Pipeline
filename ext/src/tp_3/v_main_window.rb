@@ -1,6 +1,6 @@
 module Fox; class MainWindow < FXMainWindow
 
-  WIDTH = 1298
+  WIDTH = 1366
   HEIGHT = 500
   MAX_CHARS_ON_PATH = 260
   # value in seconds
@@ -10,7 +10,7 @@ module Fox; class MainWindow < FXMainWindow
   def initialize(app)
     # initialize app
     @app = app
-    super(app, 'TP 3', icon: @app.icon, width: WIDTH, height: HEIGHT, padLeft: 6, padRight: 6,
+    super(app, 'TP 3', icon: @app.icon, width: WIDTH, height: HEIGHT, padLeft: 4, padRight: 6,
           padBottom: 5, padTop: 5, opts: DECOR_TITLE|DECOR_MINIMIZE|DECOR_CLOSE|DECOR_BORDER)
     # initialize embedded system state holder
     @rv32 = RV32.new()
@@ -36,7 +36,7 @@ module Fox; class MainWindow < FXMainWindow
     # IF
     gb_0 = FXGroupBox.new(h_0, 'IF', LAYOUT_FILL_Y|FRAME_LINE, padTop: 0) {|w| w.font = @app.fonts[:bold]}
     h_1 = FXHorizontalFrame.new(gb_0, padding: 0)
-    v_1 = FXVerticalFrame.new(h_1, LAYOUT_FIX_WIDTH, width: 130, padTop: 0, vSpacing: 0)
+    v_1 = FXVerticalFrame.new(h_1, LAYOUT_FIX_WIDTH, width: 120, padTop: 0, vSpacing: 0)
     h_2 = FXHorizontalFrame.new(v_1, padding: 0)
     # solo entry here, no need of a complex creation mechanic
     FXLabel.new(h_2, 'pc:', opts: LABEL_NORMAL) {|w| w.font = @app.fonts[:bold]}
@@ -56,7 +56,7 @@ module Fox; class MainWindow < FXMainWindow
     h_4 = FXHorizontalFrame.new(gb_2, padding: 0)
     m_0 = FXMatrix.new(h_4, 2, opts: MATRIX_BY_COLUMNS, padTop: 0, vSpacing: 0, hSpacing: 12)
     RV32::N_REGISTERS.times do |i|
-      h = FXHorizontalFrame.new(m_0, LAYOUT_FIX_WIDTH, padding: 0, width: 84)
+      h = FXHorizontalFrame.new(m_0, LAYOUT_FIX_WIDTH, padding: 0, width: 94)
       FXLabel.new(h, "x#{i}:", opts: LABEL_NORMAL) {|w| w.font = @app.fonts[:bold]}
       FXLabel.new(h, '-', opts: LABEL_NORMAL, padRight: 0) {|w| w.connect(SEL_UPDATE, method(:update_register))}
       Painter.paint(Painter::MAIN_COLOR, h, *h.children)
@@ -64,7 +64,7 @@ module Fox; class MainWindow < FXMainWindow
     # EX
     gb_3 = FXGroupBox.new(h_0, 'EX', LAYOUT_FILL_Y|FRAME_LINE, padTop: 0) {|w| w.font = @app.fonts[:bold]}
     h_5 = FXHorizontalFrame.new(gb_3, padding: 0)
-    v_5 = FXVerticalFrame.new(h_5, LAYOUT_FIX_WIDTH, width: 130, padding: 0, vSpacing: 0)
+    v_5 = FXVerticalFrame.new(h_5, LAYOUT_FIX_WIDTH, width: 140, padding: 0, vSpacing: 0)
     @rv32.stages[:ex].each_key do |k|
       h = FXHorizontalFrame.new(v_5, padding: 0)
       FXLabel.new(h, "#{k}:", opts: LABEL_NORMAL) {|w| w.font = @app.fonts[:bold]}
@@ -86,7 +86,7 @@ module Fox; class MainWindow < FXMainWindow
     h_7 = FXHorizontalFrame.new(gb_5, padding: 0)
     m_1 = FXMatrix.new(h_7, 4, opts: MATRIX_BY_COLUMNS, padTop: 0, vSpacing: 0, hSpacing: 12)
     RV32::N_DMEM_ENTRIES.times do |i|
-      h = FXHorizontalFrame.new(m_1, LAYOUT_FIX_WIDTH, padding: 0, width: 75)
+      h = FXHorizontalFrame.new(m_1, LAYOUT_FIX_WIDTH, padding: 0, width: 87)
       FXLabel.new(h, "#{'%02d' % i}:", opts: LABEL_NORMAL) {|w| w.font = @app.fonts[:bold]}
       FXLabel.new(h, '-', opts: LABEL_NORMAL, padRight: 0) {|w| w.connect(SEL_UPDATE, method(:update_dmem_entry))}
       Painter.paint(Painter::MAIN_COLOR, h, *h.children)
