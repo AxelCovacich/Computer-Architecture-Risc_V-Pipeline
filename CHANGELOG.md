@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.16] 2026-03-10
+
+## Changed
+
+- Test3 coe file updated. Commentary on some utils programs.
+
 ## [3.12.0-beta.15] 2026-03-10
 
 ### Changed
