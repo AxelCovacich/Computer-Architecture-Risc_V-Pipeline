@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.14] 2026-03-10
+
+### Added
+
+- Updated .s program files with comments on PC and Instructions in hexa alongside each instruction line.
+
 ## [3.12.0-beta.13] 2026-03-10
 
 ### Changed
