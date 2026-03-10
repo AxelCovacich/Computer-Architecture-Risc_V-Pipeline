@@ -5,7 +5,7 @@
 class Artix7UART
   
   # comm related
-  DEFAULT_PORT = 'COM6'.freeze
+  DEFAULT_PORT = 'COM7'.freeze
   BAUD_RATE = 19200
   # tx commands
   STEP_CMD_CODE = 165

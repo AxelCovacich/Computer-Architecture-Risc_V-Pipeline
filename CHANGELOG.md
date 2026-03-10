@@ -6,17 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.15] 2026-03-10
+
+### Changed
+
+- Comments on certain *.s program files, in order to help us debug/test.
+
+
 ## [3.12.0-beta.14] 2026-03-10
 
-### Added
+### Changed
 
-- Updated .s program files with comments on PC and Instructions in hexa alongside each instruction line.
+- Updated *.s program files with comments on PC and Instructions in hexa alongside each instruction line.
+
 
 ## [3.12.0-beta.13] 2026-03-10
 
 ### Changed
 
 - Updated coe files for programs with previous ending infinite loops.
+
 
 ## [3.12.0-beta.12] 2026-03-09
 
