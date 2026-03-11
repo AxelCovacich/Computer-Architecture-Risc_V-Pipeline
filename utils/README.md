@@ -52,6 +52,7 @@ Resultados esperados en registros:
 | x5       | 8              | 0x00000008  | load después de store (`mem[3]`)    |
 | x6       | 0              | 0x00000000  | `lw x6,0(x0)`                       |
 | x7       | 12             | 0x0000000C  | `or` y `and` con forwarding         |
+| x8       | 0              | 0x00000000  | no usado                            |
 | x9       | 1              | 0x00000001  | marcador de éxito                   |
 
 Estado de la memoria esperado:
@@ -125,7 +126,7 @@ Resultados en registros:
 | x3       | 1                    | 0x00000001 | Resultado de `slt x3, x2, x1` → (-5 < 10)                   |
 | x4       | 0                    | 0x00000000 | Resultado de `sltu x4, x2, x1` (unsigned comparación falsa) |
 | x5       | 1                    | 0x00000001 | Constante usada para verificar resultado de `slt`           |
-| x6       | dirección de retorno | PC+4       | Guardada por `jal x6, func`                                 |
+| x6       | dirección de retorno | 0x0000028  | Guardada por `jal x6, func`                                 |
 | x7       | 42                   | 0x0000002A | Valor de retorno calculado en `func:`                       |
 | x8       | 42                   | 0x0000002A | Constante usada para verificar el retorno de la función     |
 | x9       | 1                    | 0x00000001 | Marcador de **éxito** asignado en `success:`                |
@@ -142,7 +143,7 @@ Registros:
 | -------- | -------------------- | ---------- | -------------------------------------------------- |
 | x1       | 10                   | 0x0000000A | Cargado al inicio con `addi x1, x0, 10`            |
 | x2       | 256                  | 0x00000100 | Base de memoria cargada con `addi x2, x0, 0x100`   |
-| x6       | dirección de retorno | PC+4       | Guardada por `jal x6, demo_func`                   |
+| x6       | dirección de retorno | 0x00000058 | Guardada por `jal x6, demo_func`                   |
 | x7       | 5                    | 0x00000005 | Inicializado con `addi x7, x0, 5`                  |
 | x9       | 1                    | 0x00000001 | Marcador de **éxito** asignado en `success:`       |
 | x10      | 15                   | 0x0000000F | Resultado de `or x10, x1, x7` → 10 | 5             |
@@ -166,6 +167,6 @@ Memoria:
 | Dirección  | Valor | Hex  | Descripción                                     |
 | ---------- | ----- | ---- | ----------------------------------------------- |
 | MEM[0x100] | 15    | 0x0F | Byte menos significativo del `sw x10, 0(x2)`    |
-| MEM[0x101] | 0     | 0x00 | Segundo byte almacenado (little-endian)         |
+| MEM[0x101] | 0     | 0x00 |  byte almacenado (little-endian)         |
 | MEM[0x102] | 0     | 0x00 | Tercer byte almacenado                          |
 | MEM[0x103] | 0     | 0x00 | Byte más significativo de la palabra almacenada |

@@ -24,7 +24,7 @@
         jal  x6, func    # return addr en x6 (Flush por salto)   (pc: 0x24 - instr: 0x100036F)
 
         # Si vuelve bien, x7 debe ser 42
-        addi x8, x0, 42  #                              (pc: 0x28 - instr: 0x2A00413)
+        addi x8, x0, 42  #   0x2A                       (pc: 0x28 - instr: 0x2A00413)
         bne  x7, x8, error  #      (1xbubble)           (pc: 0x2C - instr: 0x839863)
 
         # Fin exitoso
