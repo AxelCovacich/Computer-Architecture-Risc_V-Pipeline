@@ -48,6 +48,8 @@ module debug
     /* ID */
     /* if_id_register */
     input wire [NB_WORD-1:0] i_pc_if_id, i_instr_if_id,
+    /* halt */
+    input wire i_halt_left,
     /* registers */
     // debugging read data
     input wire [NB_WORD-1:0] i_rdata_d,
@@ -118,6 +120,8 @@ module debug
   // aux single bit flags
   localparam LOW = 1'b0;
   localparam HIGH = 1'b1;
+  // tx_data related
+  localparam TX_DATA_RST_V = {NB_DATA{1'b0}};
   // d_cnt related
   localparam D_CNT_RST_V = {NB_D_CNT{1'b0}};
   // non inclusive upper d_cnt bound for TAPPING_S
@@ -140,6 +144,7 @@ module debug
       state <= IDLE_S;
       awaiting_tx_triggered <= LOW;
       // reset all output registers
+      o_tx_data <= TX_DATA_RST_V;
       o_tx_start <= LOW; 
       o_dbg_done <= LOW;
       o_d_cnt <= D_CNT_RST_V;
@@ -190,7 +195,8 @@ module debug
                 26: o_tx_data <= i_imm_id_ex[BYTE1_MSB:BYTE1_LSB];
                 27: o_tx_data <= i_imm_id_ex[BYTE2_MSB:BYTE2_LSB];
                 28: o_tx_data <= i_imm_id_ex[BYTE3_MSB:BYTE3_LSB];
-                29: o_tx_data <= {4'b0000, i_funct7_5_id_ex, i_funct3_id_ex};
+                29: o_tx_data <= {3'b000, i_halt_left, i_funct7_5_id_ex,
+                  i_funct3_id_ex};
                 30: o_tx_data <= i_rs1_id_ex;
                 31: o_tx_data <= i_rs2_id_ex;
                 32: o_tx_data <= i_rd_id_ex;

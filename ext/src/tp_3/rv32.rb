@@ -8,14 +8,12 @@ class RV32
   N_REGISTERS = 32
   # number of data memory entries
   N_DMEM_ENTRIES = 64
-  # there are some values of the stages that can't reflect if a HALT instruction left or not the pipeline
-  UNPREDICTED_VALUES_TO_FIND_OUT_IF_HALT_LEFT = [:pc, :dm_rd]
   # NOP machine code instruction word value as a decimal
   NOP_INSTR_WORD = 43
   
   # everything but @pristine and @halt_left (those are booleans) save integers on its inner values 
-  attr_accessor :stages, :registers, :d_mem, :pristine
-  attr_writer :halt_left
+  attr_accessor :stages, :registers, :d_mem, :halt_left
+  attr_writer :pristine
   
   # Initializes a default/unknown state of the pipeline.
   def initialize
@@ -72,32 +70,24 @@ class RV32
     @pristine = true
     @halt_left = false
   end
-  
-  # @param new_value [Boolean, Symbol] accepts :find_out if the caller isn't aware of its new value
-  # @halt_left setter.
-  def halt_left
-    if(@halt_left.nil?)
-      @halt_left = halt_left?()
+
+  # @pristine getter.
+  def pristine
+    if(@pristine.nil?)
+      @pristine = pristine?()
     end
-    @halt_left
+    @pristine
   end
   
   private
-  
+
   # @return [Boolean]
-  # Checks by introspection, if a HALT instruction has left the pipeline.
-  def halt_left?
+  # Checks by introspection, if the RV32 is in a pristine state.
+  def pristine?
     @stages.each_value do |stage|
       stage.each_pair do |k, v|
-        # ignore unpredicted values
-        if(UNPREDICTED_VALUES_TO_FIND_OUT_IF_HALT_LEFT.include?(k))
-          next
-        elsif(k == :instr)
-          if(v != NOP_INSTR_WORD)
-            return false
-          end
-        elsif(v != 0)
-          # everything else must be 0 (nor nil is accepted)
+        if((v != 0) && (v != nil))
+          # everything must be 0 or nil (which in this last case means: debugging data not received yet)
           return false
         end
       end

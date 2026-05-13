@@ -50,19 +50,20 @@ module IF_ID_register
       // mid priority write enable
       if(i_IF_ID_Write)
         begin
-          if(i_IF_Flush) // Flush
+          if(i_IF_Flush)
+						// not a stall, but could be flush
             begin
               o_pc_q <= i_pc_d;
               o_instr_q <= NOP;
             end
           else 
-          // Normal operation
+						// normal operation
             begin         
               o_pc_q <= i_pc_d;
               o_instr_q <= i_instr_d;
             end
         end
-        // stall condition; hold values
+        // if !i_IF_ID_Write: stall condition; hold values
     end
   end
 endmodule

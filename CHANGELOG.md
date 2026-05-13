@@ -6,17 +6,141 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0-beta.18] 2026-03-11
+
+### Changed
+
+- Updated commentaries on utils programs and readme to better understanding while running the programs.
+
+
+## [3.12.0-beta.17] 2026-03-10
+
+### Fixed
+
+- GUI issues that prevented some values to be correctly shown.
+
+
+## [3.12.0-beta.16] 2026-03-10
+
+### Changed
+
+- Test3 coe file updated. Commentary on some utils programs.
+
+
+## [3.12.0-beta.15] 2026-03-10
+
+### Changed
+
+- Comments on certain *.s program files, in order to help us debug/test.
+
+
+## [3.12.0-beta.14] 2026-03-10
+
+### Changed
+
+- Updated *.s program files with comments on PC and Instructions in hexa alongside each instruction line.
+
+
+## [3.12.0-beta.13] 2026-03-10
+
+### Changed
+
+- Updated coe files for programs with previous ending infinite loops.
+
+
+## [3.12.0-beta.12] 2026-03-09
+
+### Added
+
+- Explanation of `utils/RV32I_7_base_instrs_example.{s,coe}` in `utils/README.md`. That file was cut-paste from `README.md`, and updated.
+
+
+## [3.12.0-beta.12] 2026-03-09
+
+### Added
+
+- Details and expected results for each program in README.
+
+### Changed
+
+- Example programs in utils modified to always reach end of program, halt, instead of infinte loop.
+
+## [3.12.0-beta.11] 2026-03-09
+
+### Added
+
+- Minor clarification comments on certain files.
+
+### Changed
+
+- `docs/instructions_to_implement.xlsx`, second tab, to reflect the addition of the "halt_left" flag on the debugging data frame.
+- `utils/*.{coe,s}` files in order to add a final HALT required instruction. Some of these files need review yet.
+
+#### Ruby
+
+- Updated displayed version on ext app.
+- Changed default path to COE file to load through the "IM_RW" button.
+- Improved GUI response through `MainWindow#force_immediate_gui_refresh()`.
+- Improved GUI response when receiving a debugging data frame.
+- Now when you load a program to the RV32 through IM_RW, an information box appears showing you success (will show a warning/error message if something has gone sideways).
+
+### Fixed
+
+#### Verilog
+
+- We realized that there's no way to "figure it out" in the ext app, through inspecting the last debugging data frame, if a HALT instruction has left the RV32 pipeline. Due to this, we added that information as part of the debugging data frame. On the Verilog side, files changed: `src/retail/debug.v` and `src/retail/top_layer.v`.
+- `src/retail/debug.v` now sets a sync restart value for `o_tx_data` as a safety measure, recommended by Linter (Vivado).
+
+#### Ruby
+
+- GUI box where the register values are shown was slightly expanded to show high/long values correctly.
+- Fixed glitch on "IM_RW" button.
+- Fixed glitch in the "receiving debug data" alerter. It was wrongly turned on, at certain points.
+- `MainWindow#finished_busy()` can be called by non-main threads, and as it deals with the GUI, everything must be embraced by a **chore**.
+- `Artix7UART::STEP_CMD_CODE` and `Artix7UART::RUN_CMD_CODE` had their values swapped.
+- If a **HALT instruction left** the RV32 pipeline is no longer discovered through magical inspections, but received explicitely in a debugging data frame. Everything regarded was changed to work with this new way.
+- On the other hand, if the RV32 system is in a **pristine** state or not, is now discovered through magical inspections (most of the time we inspect the last debugging data frame; the rest of the time is hardcoded when you do an IM_RW; on unknown state, is assumed pristine). This in an improvement that fixes some mismatches found.
+- Many fixes have been implemented to deal with UART matters. We found out that `Serial#getbyte()` is non-blocking. Workarounds have been made to deal with this matter; and robustness was built on top of the workarounds to deal with matters as board disconnection at random points (even in the middle of transmitting a debugging data frame), killing the program with the connection still open, etc.
+- A case where different threads may conflict (race condition) was detected (in `Artix7UART#disconnect()`), and the proper mutex was applied.
+
+
+## [3.12.0-beta.10] - 2026-03-05
+
+### Changed
+
+- Updated displayed version on ext app.
+- Added comments to `IF_ID_register.v` for clarity.
+- Changed how mux 12 works in `top_layer.v` so it makes sense with how the mux 8 works, as they are analogous.
+
+
+## [3.12.0-beta.9] - 2026-02-06
+
+## Added
+
+- Added modified copy of top_layer for testing purposes.
+
+## Changed
+
+- Modified test for top_layer that runs a program with STEPs, rewrites IM, and runs it.
+
+## Fixed
+
+- Fixed wiring on top_layer, global_FSM, that was intended for testing purposes.
+
+
 ## [3.12.0-beta.8] - 2026-02-05
 
 ## Changed 
 
 - Added write enable input in halt module to stop between step commands. Top layer connection updated.
 
+
 ## [3.12.0-beta.7.1] - 2026-02-04
 
-## Fix
+## Fixed
 
 - Typo in Test3, out of range value on addi instruction.
+
 
 ## [3.12.0-beta.7] - 2026-02-04
 
@@ -40,6 +164,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added missing connections on hazard_detection unit from control signals and missing MemWrite output on MEM/WB register.
 
+
 ## [3.12.0-beta.6] - 2026-01-31
 
 ## Added
@@ -51,11 +176,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implemented new output on control module for hazard_detection unit to consume on jump related stalls. Modules top_layer, control and hazard_detection updated.
 - Testbench for top_layer updated.
 
+
 ## [3.12.0-beta.5.2] - 2026-01-30
 
 ## Fixed
 
 - Hotfix: wire sizes on muxes11 and 12 fixed.
+
 
 ## [3.12.0-beta.5.1] - 2026-01-30
 
@@ -63,6 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added missing word size on top_layer mux7 wire.
 - Changed connections on top_layer_tb to simulate uart rx command inputs.
+
 
 ## [3.12.0-beta.5] - 2026-01-30
 
@@ -74,11 +202,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Implemented missing connections on top_layer module.
 
+
 ## [3.12.0-beta.4] - 2026-01-23
 
 ### Added
 
 - Tests for IM_rewriter_tb, debug, and global_FSM implemented.
+
 
 ## [3.12.0-beta.3] - 2026-01-19
 
@@ -90,6 +220,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tests for ALU_4_op_tb, ALU_control, control, data_RAM updated. 
 
+
 ## [3.12.0-beta.2] - 2026-01-15
 
 ### Added
@@ -99,6 +230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Tests for IF_ID_register, ID_EX_register, EX_MEM_register, MEM_WB_register and PC modules updated.
+
 
 ## [3.12.0-beta.1] - 2026-01-04
 
